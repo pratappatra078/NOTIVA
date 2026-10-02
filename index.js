@@ -10,6 +10,9 @@ app.get('/', (req, res) => {
 app.get('/twitter',(req,res)=>{
     res.send('<h1>pratap0_78</h1>');
 })
+app.get('/name',(req,res)=>{
+    res.send('<h1>Pratap Patra</h1>');
+})
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`)
 })
