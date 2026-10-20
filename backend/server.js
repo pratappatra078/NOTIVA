@@ -10,13 +10,13 @@ const authRouter = require("./routes/auth.route");
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors({
-    origin:"http://localhost:5173"
-}));
+const noteRouter = require("./routes/note.route.js");
 
+app.use(cors({ origin:"http://localhost:5173" }));
 app.use(express.json());
-
 app.use("/api/auth",authRouter);
+
+
 
 app.get("/",(req,res)=>{
     res.json({
@@ -37,6 +37,8 @@ app.get("/api/auth/me",protect,(req,res)=>{
         user: req.user,
     })
 })
+
+app.use("/api/notes",noteRouter);
 
 async function startServer(){
     console.log(`Starting NOTIVA backend....`)
