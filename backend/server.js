@@ -16,8 +16,6 @@ app.use(cors({ origin:"http://localhost:5173" }));
 app.use(express.json());
 app.use("/api/auth",authRouter);
 
-
-
 app.get("/",(req,res)=>{
     res.json({
         message: "Welcome to NOTIVA API!"

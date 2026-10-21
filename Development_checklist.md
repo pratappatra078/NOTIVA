@@ -52,8 +52,8 @@
 - [X] Create authentication feature folders
 - [X] Implement RegisterForm.jsx
 - [X] Implement LoginForm.jsx
-- [ ] Create authentication API service using the shared Axios client
-- [ ] Add client-side form validation
+- [X] Create authentication API service using the shared Axios client
+- [X] Add client-side form validation
 - [ ] Connect registration form to POST /api/auth/register
 - [ ] Connect login form to POST /api/auth/login
 - [ ] Display validation, API errors and loading states

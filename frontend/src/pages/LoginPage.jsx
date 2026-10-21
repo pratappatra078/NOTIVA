@@ -37,11 +37,9 @@ export default function LoginPage() {
           Login
         </button>
 
-        <p className="text-center text-sm text-slate-600 dark:text-slate-300">
+        <p className="text-center text-sm text-slate-600  :text-slate-300">
           Don't have an account?{" "}
-          <Link to="/register" className="text-indigo-500">
-            Register
-          </Link>
+          <Link to="/register" className="text-indigo-500">Register</Link>
         </p>
       </form>
     </div>
