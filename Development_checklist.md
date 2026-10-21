@@ -48,10 +48,10 @@
 ## Phase 5 — Registration and login UI
 
 - [X] Create src/pages/RegisterPage.jsx
-- [ ] Create src/pages/LoginPage.jsx
-- [ ] Create authentication feature folders
-- [ ] Implement RegisterForm.jsx
-- [ ] Implement LoginForm.jsx
+- [X] Create src/pages/LoginPage.jsx
+- [X] Create authentication feature folders
+- [X] Implement RegisterForm.jsx
+- [X] Implement LoginForm.jsx
 - [ ] Create authentication API service using the shared Axios client
 - [ ] Add client-side form validation
 - [ ] Connect registration form to POST /api/auth/register
