@@ -54,7 +54,7 @@
 - [X] Implement LoginForm.jsx
 - [X] Create authentication API service using the shared Axios client
 - [X] Add client-side form validation
-- [ ] Connect registration form to POST /api/auth/register
+- [X] Connect registration form to POST /api/auth/register
 - [ ] Connect login form to POST /api/auth/login
 - [ ] Display validation, API errors and loading states
 - [ ] Add links between login, registration and landing pages
