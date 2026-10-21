@@ -46,7 +46,7 @@ export default function LandingPage({ theme, setTheme }) {
             title={`Theme: ${theme}`}
           >
             {" "}
-            {theme === "light" ? "☀️" : theme === "dark" ? "🌙" : "💻"}
+            {theme === "light" ? "☀️" : theme === "dark" ? "🌙 " : "💻 Auto"}
           </button>
 
           <div>
