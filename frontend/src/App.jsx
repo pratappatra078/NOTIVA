@@ -1,8 +1,11 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { useEffect,useState } from 'react';
 
+import RegisterPage from "./pages/RegisterPage";
+
 import './App.css'
 import LandingPage from './pages/LandingPage.jsx';
+
 
 function App(){
 
@@ -44,6 +47,7 @@ function App(){
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<LandingPage theme={theme} setTheme={setTheme} />}/>
+        <Route path="/register" element={<RegisterPage />} />
       </Routes>
     </BrowserRouter>
   );
