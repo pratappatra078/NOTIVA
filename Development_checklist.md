@@ -47,7 +47,7 @@
 
 ## Phase 5 — Registration and login UI
 
-- [ ] Create src/pages/RegisterPage.jsx
+- [X] Create src/pages/RegisterPage.jsx
 - [ ] Create src/pages/LoginPage.jsx
 - [ ] Create authentication feature folders
 - [ ] Implement RegisterForm.jsx
