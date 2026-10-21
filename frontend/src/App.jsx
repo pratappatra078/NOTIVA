@@ -25,8 +25,6 @@ function App(){
     if(theme === "system"){
       media.addEventListener("change",applyTheme);
     }
-
-    // media.addEventListener("change",applyTheme);
     
     return ()=> {
       media.removeEventListener("change",applyTheme);
