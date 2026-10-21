@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 
+// Features of the 
 const features = [
   {
     icon: "✍️",
