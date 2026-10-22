@@ -43,6 +43,7 @@ exports.register = async (req, res) => {
         if (!valid) {
             return res.status(400).json({
                 message: "Please fix the highlighted fields.",
+                code: "VALIDATION_ERROR",
                 errors,
             });
         }
@@ -103,6 +104,7 @@ exports.login = async (req, res) => {
         if (!valid) {
             return res.status(400).json({
                 message: "Email and password are required.",
+                code: "VALIDATION_ERROR",
                 errors,
             });
         }
@@ -188,6 +190,7 @@ exports.updateProfile = async (req, res) => {
             if (name.length < 2 || name.length > 80) {
                 return res.status(400).json({
                     message: "Please fix the highlighted fields.",
+                    code: "VALIDATION_ERROR",
                     errors: { name: "Name must be between 2 and 80 characters." },
                 });
             }
@@ -201,6 +204,7 @@ exports.updateProfile = async (req, res) => {
             if (!/^[a-z0-9._-]{3,30}$/.test(username)) {
                 return res.status(400).json({
                     message: "Please fix the highlighted fields.",
+                    code: "VALIDATION_ERROR",
                     errors: {
                         username:
                             "Username must be 3-30 characters and may only contain letters, numbers, dots, dashes or underscores.",
@@ -213,6 +217,7 @@ exports.updateProfile = async (req, res) => {
             if (taken) {
                 return res.status(409).json({
                     message: "Username already exists.",
+                    code: "DUPLICATE_KEY",
                     errors: { username: "This username is already taken." },
                 });
             }
@@ -223,6 +228,7 @@ exports.updateProfile = async (req, res) => {
         if (Object.keys(updates).length === 0) {
             return res.status(400).json({
                 message: "Nothing to update.",
+                code: "VALIDATION_ERROR",
                 errors: { profile: "Provide a name or username to update." },
             });
         }

@@ -343,3 +343,38 @@ test("the profile can be updated", async () => {
 
     assert.equal(response.body.user.name, "Renamed User");
 });
+
+test("every error response uses the documented envelope", async () => {
+    const { token } = await registerAndLogin();
+    const auth = `Bearer ${token}`;
+
+    const responses = await Promise.all([
+        request(app).post("/api/auth/register").send({ name: "x" }).expect(400),
+        request(app).post("/api/auth/login").send({}).expect(400),
+        request(app).post("/api/notes").set("Authorization", auth).send({}).expect(400),
+        request(app).patch("/api/notes/000000000000000000000000").set("Authorization", auth).send({}).expect(400),
+        request(app).get("/api/does-not-exist").expect(404),
+        request(app).get("/api/auth/me").expect(401),
+    ]);
+
+    for (const response of responses) {
+        assert.equal(typeof response.body.message, "string");
+        assert.ok(response.body.message.length > 0, "message must not be empty");
+        assert.equal(typeof response.body.code, "string", `missing code on ${response.status}`);
+        assert.ok(response.body.code.length > 0, "code must not be empty");
+    }
+});
+
+test("validation errors expose per field details", async () => {
+    const { token } = await registerAndLogin();
+
+    const response = await request(app)
+        .post("/api/notes")
+        .set("Authorization", `Bearer ${token}`)
+        .send({ title: "" })
+        .expect(400);
+
+    assert.equal(response.body.code, "VALIDATION_ERROR");
+    assert.equal(typeof response.body.errors.title, "string");
+});
+

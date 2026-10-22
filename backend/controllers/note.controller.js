@@ -60,6 +60,7 @@ exports.createNote = async (req, res) => {
         if (typeof title !== "string" || !title.trim()) {
             return res.status(400).json({
                 message: "Note title is required.",
+                code: "VALIDATION_ERROR",
                 errors: { title: "Title is required." },
             });
         }
@@ -67,6 +68,7 @@ exports.createNote = async (req, res) => {
         if (title.trim().length > 200) {
             return res.status(400).json({
                 message: "Note title is too long.",
+                code: "VALIDATION_ERROR",
                 errors: { title: "Title must be at most 200 characters." },
             });
         }
@@ -74,6 +76,7 @@ exports.createNote = async (req, res) => {
         if (content !== undefined && typeof content !== "string") {
             return res.status(400).json({
                 message: "Note content must be text.",
+                code: "VALIDATION_ERROR",
                 errors: { content: "Content must be a string." },
             });
         }
@@ -195,6 +198,7 @@ exports.updateNote = async (req, res) => {
             if (typeof title !== "string" || !title.trim()) {
                 return res.status(400).json({
                     message: "Title cannot be empty.",
+                    code: "VALIDATION_ERROR",
                     errors: { title: "Title is required." },
                 });
             }
@@ -202,6 +206,7 @@ exports.updateNote = async (req, res) => {
             if (title.trim().length > 200) {
                 return res.status(400).json({
                     message: "Title is too long.",
+                    code: "VALIDATION_ERROR",
                     errors: { title: "Title must be at most 200 characters." },
                 });
             }
@@ -213,6 +218,7 @@ exports.updateNote = async (req, res) => {
             if (typeof content !== "string") {
                 return res.status(400).json({
                     message: "Content must be text.",
+                    code: "VALIDATION_ERROR",
                     errors: { content: "Content must be a string." },
                 });
             }
@@ -224,6 +230,7 @@ exports.updateNote = async (req, res) => {
             if (!Array.isArray(tags) && typeof tags !== "string") {
                 return res.status(400).json({
                     message: "Tags must be a list.",
+                    code: "VALIDATION_ERROR",
                     errors: { tags: "Tags must be an array of strings." },
                 });
             }
@@ -235,6 +242,7 @@ exports.updateNote = async (req, res) => {
             if (typeof isFavourite !== "boolean") {
                 return res.status(400).json({
                     message: "isFavourite must be a boolean.",
+                    code: "VALIDATION_ERROR",
                     errors: { isFavourite: "Expected a boolean value." },
                 });
             }
@@ -246,6 +254,7 @@ exports.updateNote = async (req, res) => {
             if (typeof isArchived !== "boolean") {
                 return res.status(400).json({
                     message: "isArchived must be a boolean.",
+                    code: "VALIDATION_ERROR",
                     errors: { isArchived: "Expected a boolean value." },
                 });
             }

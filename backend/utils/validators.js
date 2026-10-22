@@ -91,6 +91,18 @@ function validateLoginPayload(body = {}) {
 }
 
 /**
+ * Sends a 400 response using the standard error envelope so every validation
+ * failure carries the same shape: { message, code, errors }.
+ */
+function sendValidationError(res, message, errors) {
+    return res.status(400).json({
+        message,
+        code: "VALIDATION_ERROR",
+        errors,
+    });
+}
+
+/**
  * Normalises a tag list into a de-duplicated array of trimmed, lower-cased,
  * non-empty strings. Accepts an array or a comma-separated string.
  */
@@ -155,4 +167,5 @@ module.exports = {
     escapeRegex,
     parseBoolean,
     parsePositiveInt,
+    sendValidationError,
 };

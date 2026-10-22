@@ -68,6 +68,7 @@ NOTIVA/
 │   ├── utils/validators.js
 │   ├── app.js                 # Express app (exported for tests)
 │   ├── server.js              # Boots the app + database
+│   ├── Procfile               # Heroku-style start command
 │   └── .env.example
 ├── frontend/
 │   ├── src/
@@ -79,9 +80,13 @@ NOTIVA/
 │   │   ├── utils/format.js
 │   │   ├── App.jsx            # Routes and providers
 │   │   └── index.css          # Tailwind entry + base styles
+│   ├── public/_redirects      # Netlify SPA fallback
+│   ├── vercel.json            # Vercel SPA fallback
 │   ├── .env.example
 │   └── vite.config.js
-└── Development_checklist.md
+├── render.yaml                # Render blueprint (API + static site)
+├── Development_checklist.md
+└── README.md
 ```
 
 ---
@@ -479,6 +484,14 @@ Every failure returns JSON:
 
 ## Deployment
 
+A [Render](https://render.com) blueprint is included in `render.yaml` and
+declares both services (the Node API and the static frontend). On Render,
+choose **New → Blueprint**, point it at this repository, then fill in the
+`sync: false` variables it asks for: `MONGODB_URI`, `CORS_ORIGINS` and
+`VITE_API_URL`.
+
+The same steps work on any other host:
+
 ### Backend
 
 The API is a standard Node.js application and runs on any Node host (Render,
@@ -490,7 +503,8 @@ npm start
 ```
 
 Set `MONGODB_URI`, `JWT_SECRET`, `CORS_ORIGINS` and `NODE_ENV=production` in
-the host's environment panel — never in the repository.
+the host's environment panel — never in the repository. `backend/Procfile`
+declares the start command for Heroku-style hosts.
 
 ### Frontend
 
@@ -500,8 +514,9 @@ host (Vercel, Netlify, Cloudflare Pages, GitHub Pages).
 Because the app uses the HTML5 history router, configure the host to rewrite
 all unknown paths to `/index.html`:
 
-- **Vercel** — `vercel.json` (already included)
-- **Netlify** — `public/_redirects` (already included)
+- **Vercel** — `frontend/vercel.json` (already included)
+- **Netlify** — `frontend/public/_redirects` (already included)
+- **Render** — the `routes` block in `render.yaml`
 - **nginx** — `try_files $uri $uri/ /index.html;`
 
 Finally set `VITE_API_URL` to the public API URL (including `/api`) and rebuild.
