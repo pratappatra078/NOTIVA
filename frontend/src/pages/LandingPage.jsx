@@ -1,5 +1,8 @@
 import { Link } from "react-router-dom";
 
+import ThemeToggle from "../components/ThemeToggle";
+import { useAuth } from "../hooks/useAuth";
+
 // Features of the 
 const features = [
   {
@@ -20,7 +23,9 @@ const features = [
   },
 ];
 
-export default function LandingPage({ theme, setTheme }) {
+export default function LandingPage() {
+  const { isAuthenticated } = useAuth();
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-white">
 
@@ -32,41 +37,35 @@ export default function LandingPage({ theme, setTheme }) {
         </Link>
 
         <div className="flex items-center gap-2">
-          <button
-            onClick={() =>
-              setTheme(
-                theme === "light"
-                  ? "dark"
-                  : theme === "dark"
-                    ? "system"
-                    : "light",
-              )
-            }
-            className="rounded-lg border border-slate-300 p-2 text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-            aria-label={`Current theme: ${theme}. Click to change theme`}
-            title={`Theme: ${theme}`}
-          >
-            {" "}
-            {theme === "light" ? "☀️" : theme === "dark" ? "🌙 " : "💻 Auto"}
-          </button>
+          <ThemeToggle />
 
-          <div>
-            {/* login button */}
-            <Link
-              to={"/login"}
-              className="rounded-lg px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:text-white"
-            >
-              {" "}
-              Login{" "}
-            </Link>
+          <div className="flex items-center gap-2">
+            {isAuthenticated ? (
+              <Link
+                to="/dashboard"
+                className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold hover:bg-indigo-400"
+              >
+                Dashboard
+              </Link>
+            ) : (
+              <>
+                {/* login button */}
+                <Link
+                  to={"/login"}
+                  className="rounded-lg px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:text-white"
+                >
+                  {" "}Login{" "}
+                </Link>
 
-            {/* Get Started text  */}
-            <Link
-              to={"/register"}
-              className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold hover:bg-indigo-400"
-            >
-              Get Started
-            </Link>
+                {/* Get Started text  */}
+                <Link
+                  to={"/register"}
+                  className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold hover:bg-indigo-400"
+                >
+                  Get Started
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </nav>
@@ -97,19 +96,19 @@ export default function LandingPage({ theme, setTheme }) {
           <div className="mt-9 flex flex-col gap-4 sm:flex-row">
             {/* Start taking notes  */}
             <Link
-              to="/register"
+              to={isAuthenticated ? "/dashboard" : "/register"}
               className="rounded-xl bg-indigo-500 px-7 py-3.5 font-semibold hover:bg-indigo-400"
             >
-              Start Taking Notes →{" "}
+              {isAuthenticated ? "Open your notes →" : "Start Taking Notes →"}{" "}
             </Link>
 
             {/* sign in button  */}
             <Link
-              to="/login"
+              to={isAuthenticated ? "/dashboard" : "/login"}
               className="rounded-xl border border-slate-700 px-7 py-3.5 font-semibold hover:bg-slate-900"
             >
               {" "}
-              Sign In{" "}
+              {isAuthenticated ? "Dashboard" : "Sign In"}{" "}
             </Link>
           </div>
 

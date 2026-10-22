@@ -1,62 +1,195 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+
+import AuthLayout from "../components/AuthLayout";
+import Button from "../components/ui/Button";
+import Input from "../components/ui/Input";
+import { useToast } from "../hooks/useToast";
 import { registerUser } from "../services/auth.api";
 
 export default function RegisterPage() {
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
+    const { showToast } = useToast();
+    const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
+    const [form, setForm] = useState({
+        name: "",
+        username: "",
+        email: "",
+        password: "",
+        confirmPassword: "",
+    });
+    const [errors, setErrors] = useState({});
+    const [formError, setFormError] = useState("");
+    const [loading, setLoading] = useState(false);
 
-    const data = new FormData(e.target);
-    const name = data.get("name").trim();
-    const username = data.get("username").trim();
-    const email = data.get("email").trim().toLowerCase();
-    const password = data.get("password");
+    const handleChange = (field) => (event) => {
+        setForm((current) => ({ ...current, [field]: event.target.value }));
+        setErrors((current) => ({ ...current, [field]: undefined }));
+        setFormError("");
+    };
 
-    if (!name || !username || !email || !password) {
-      return setError("All fields are required.");
-    }
+    const validate = () => {
+        const nextErrors = {};
 
-    try {
-      setLoading(true);
-      await registerUser({ name, username, email, password });
-      navigate("/login");
-    } catch (err) {
-      setError(err.response?.data?.message || "Registration failed.");
-    } finally {
-      setLoading(false);
-    }
-  };
+        if (!form.name.trim()) {
+            nextErrors.name = "Name is required.";
+        } else if (form.name.trim().length < 2) {
+            nextErrors.name = "Name must be at least 2 characters.";
+        }
 
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4 dark:bg-slate-950">
-      <form onSubmit={handleSubmit} className="w-full max-w-md space-y-4 rounded-2xl bg-white p-8 shadow-lg dark:bg-slate-900">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-          Create Account
-        </h1>
+        if (!form.username.trim()) {
+            nextErrors.username = "Username is required.";
+        } else if (!/^[a-zA-Z0-9._-]{3,30}$/.test(form.username.trim())) {
+            nextErrors.username =
+                "Use 3-30 letters, numbers, dots, dashes or underscores.";
+        }
 
-        <input name="name" placeholder="Full name" required className="w-full rounded-lg border p-3 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
+        if (!form.email.trim()) {
+            nextErrors.email = "Email is required.";
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) {
+            nextErrors.email = "Enter a valid email address.";
+        }
 
-        <input name="username" placeholder="Username" minLength={3} maxLength={20} required className="w-full rounded-lg border p-3 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
+        if (!form.password) {
+            nextErrors.password = "Password is required.";
+        } else if (form.password.length < 8) {
+            nextErrors.password = "Password must be at least 8 characters.";
+        }
 
-        <input name="email" type="email" placeholder="Email" required className="w-full rounded-lg border p-3 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
+        if (form.confirmPassword !== form.password) {
+            nextErrors.confirmPassword = "Passwords do not match.";
+        }
 
-        <input name="password" type="password" placeholder="Password" minLength={8} required className="w-full rounded-lg border p-3 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
+        setErrors(nextErrors);
 
-        {error && <p className="text-sm text-red-500">{error}</p>}
+        return Object.keys(nextErrors).length === 0;
+    };
 
-        <button disabled={loading} className="w-full rounded-lg bg-indigo-600 p-3 font-semibold text-white hover:bg-indigo-500 disabled:opacity-50">
-          {loading ? "Registering..." : "Register"}
-        </button>
+    const handleSubmit = async (event) => {
+        event.preventDefault();
 
-        <p className="text-center text-sm text-slate-600 dark:text-slate-300">
-          Already registered? <Link to="/login" className="text-indigo-500">Login</Link>
-        </p>
-      </form>
-    </div>
-  );
+        if (!validate()) return;
+
+        setLoading(true);
+        setFormError("");
+
+        try {
+            await registerUser({
+                name: form.name.trim(),
+                username: form.username.trim().toLowerCase(),
+                email: form.email.trim().toLowerCase(),
+                password: form.password,
+            });
+
+            showToast("Account created. Please sign in.");
+            navigate("/login", { replace: true });
+        } catch (err) {
+            setFormError(err.response?.data?.message || "Registration failed. Please try again.");
+
+            if (err.response?.data?.errors) {
+                setErrors(err.response.data.errors);
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <AuthLayout
+            title="Create your account"
+            subtitle="Start organising your thoughts in seconds."
+            footer={
+                <>
+                    Already have an account?{" "}
+                    <Link to="/login" className="font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">
+                        Sign in
+                    </Link>
+                </>
+            }
+        >
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+                {formError && (
+                    <div
+                        role="alert"
+                        className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300"
+                    >
+                        {formError}
+                    </div>
+                )}
+
+                <Input
+                    label="Full name"
+                    name="name"
+                    value={form.name}
+                    onChange={handleChange("name")}
+                    error={errors.name}
+                    placeholder="Ada Lovelace"
+                    autoComplete="name"
+                    maxLength={80}
+                    required
+                />
+
+                <Input
+                    label="Username"
+                    name="username"
+                    value={form.username}
+                    onChange={handleChange("username")}
+                    error={errors.username}
+                    placeholder="ada"
+                    hint="Letters, numbers, dots, dashes or underscores."
+                    autoComplete="username"
+                    maxLength={30}
+                    required
+                />
+
+                <Input
+                    label="Email"
+                    type="email"
+                    name="email"
+                    value={form.email}
+                    onChange={handleChange("email")}
+                    error={errors.email}
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    required
+                />
+
+                <Input
+                    label="Password"
+                    type="password"
+                    name="password"
+                    value={form.password}
+                    onChange={handleChange("password")}
+                    error={errors.password}
+                    placeholder="At least 8 characters"
+                    hint="Use at least 8 characters."
+                    autoComplete="new-password"
+                    minLength={8}
+                    required
+                />
+
+                <Input
+                    label="Confirm password"
+                    type="password"
+                    name="confirmPassword"
+                    value={form.confirmPassword}
+                    onChange={handleChange("confirmPassword")}
+                    error={errors.confirmPassword}
+                    placeholder="Repeat your password"
+                    autoComplete="new-password"
+                    required
+                />
+
+                <Button type="submit" loading={loading} className="w-full" size="lg">
+                    {loading ? "Creating account…" : "Create account"}
+                </Button>
+
+                <p className="text-center text-sm text-slate-500 dark:text-slate-400">
+                    <Link to="/" className="hover:text-slate-800 dark:hover:text-slate-200">
+                        ← Back to home
+                    </Link>
+                </p>
+            </form>
+        </AuthLayout>
+    );
 }

@@ -1,58 +1,43 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { useEffect,useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
+import ProtectedRoute from "./components/ProtectedRoute";
+import ToastViewport from "./components/ToastViewport";
+import { AuthProvider } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
+import { ToastProvider } from "./context/ToastContext";
+import Dashboard from "./pages/Dashboard";
+import LandingPage from "./pages/LandingPage";
+import LoginPage from "./pages/LoginPage";
+import NotFoundPage from "./pages/NotFoundPage";
 import RegisterPage from "./pages/RegisterPage";
-import LandingPage from "./pages/LandingPage.jsx";
 
-import './App.css'
-import LoginPage from './pages/LoginPage.jsx';
-
-
-function App(){
-
-  // grab the current system condition from system or local storage
-  const [theme,setTheme] = useState( 
-    () => localStorage.getItem("notiva-theme") || "system"
-  );
-
-  // apply the theme to the document root and listen for changes in system preference
-  useEffect(()=>{ 
-    const root = document.documentElement; 
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-
-    // import setting from system or local storage and apply it to the document root
-    const applyTheme = () =>{ 
-      const isDark = 
-      theme === "dark" || (theme === "system" && media.matches);
-      root.classList.toggle("dark",isDark); 
-    };
-
-    // apply the theme and save it to local storage, also listen for changes in system preference if the theme is set to system
-    applyTheme();
-    localStorage.setItem("notiva-theme",theme);
-
-    // if theme mode is set on 'system' 
-    if(theme === "system"){
-      media.addEventListener("change",applyTheme);
-    }
-    
-    // Clean up the system theme listener when the effect reruns or unmounts,
-    // so the previous listener does not keep firing with stale state.
-
-    return ()=> {
-      media.removeEventListener("change",applyTheme);
-    };
-  },[theme])
-
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<LandingPage theme={theme} setTheme={setTheme} />}/>
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/login" element={<LoginPage />} />
-      </Routes>
-    </BrowserRouter>
-  );
-};
+function App() {
+    return (
+        <ThemeProvider>
+            <ToastProvider>
+                <AuthProvider>
+                    <BrowserRouter>
+                        <Routes>
+                            <Route path="/" element={<LandingPage />} />
+                            <Route path="/register" element={<RegisterPage />} />
+                            <Route path="/login" element={<LoginPage />} />
+                            <Route
+                                path="/dashboard"
+                                element={
+                                    <ProtectedRoute>
+                                        <Dashboard />
+                                    </ProtectedRoute>
+                                }
+                            />
+                            <Route path="/notes" element={<Navigate to="/dashboard" replace />} />
+                            <Route path="*" element={<NotFoundPage />} />
+                        </Routes>
+                    </BrowserRouter>
+                    <ToastViewport />
+                </AuthProvider>
+            </ToastProvider>
+        </ThemeProvider>
+    );
+}
 
 export default App;
