@@ -1,52 +1,33 @@
-const express = require("express")
-const cors = require("cors")
-require("dotenv").config();
+const { validateEnv } = require("./config/env");
+const connectDB = require("./config/db");
+const createApp = require("./app");
 
-const connectDB = require("./config/db")
-const protect = require("./middleware/auth.middleware")
+async function startServer() {
+    const env = validateEnv();
 
-const authRouter = require("./routes/auth.route");
+    console.log("Starting NOTIVA backend...");
 
-const app = express();
-const PORT = process.env.PORT || 5000;
+    await connectDB(env.MONGODB_URI);
 
-const noteRouter = require("./routes/note.route.js");
+    const app = createApp();
 
-app.use(cors({ origin:"http://localhost:5173" }));
-app.use(express.json());
-app.use("/api/auth",authRouter);
-
-app.get("/",(req,res)=>{
-    res.json({
-        message: "Welcome to NOTIVA API!"
+    const server = app.listen(env.PORT, () => {
+        console.log(`NOTIVA server running on port ${env.PORT} (${env.NODE_ENV})`);
     });
-});
 
-app.get("/api/health",(req,res)=>{
-    res.json({
-        status: "OK",
-        message: "NOTIVA backend is running ..",
-    });
-});
+    const shutdown = (signal) => {
+        console.log(`\n${signal} received. Shutting down gracefully...`);
+        server.close(() => process.exit(0));
+        setTimeout(() => process.exit(1), 10000).unref();
+    };
 
-app.get("/api/auth/me",protect,(req,res)=>{
-    res.json({
-        message:"Authenticated Successfully.",
-        user: req.user,
-    })
-})
+    process.on("SIGINT", () => shutdown("SIGINT"));
+    process.on("SIGTERM", () => shutdown("SIGTERM"));
 
-app.use("/api/notes",noteRouter);
-
-async function startServer(){
-    console.log(`Starting NOTIVA backend....`)
-    await connectDB();
-    app.listen(PORT,()=>{ 
-        console.log(`NOTIVA server running on port ${PORT}`)
-    })
+    return server;
 }
 
-startServer().catch((error)=>{
-    console.error("Backend startup failed: ",error)
+startServer().catch((error) => {
+    console.error("Backend startup failed:", error.message);
     process.exit(1);
-})
+});

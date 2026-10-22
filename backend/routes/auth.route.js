@@ -1,11 +1,20 @@
-const express = require("express")
-const router = express.Router()
-const jwt  = require("jsonwebtoken")
+const express = require("express");
+const router = express.Router();
 
-const { register,login } = require("../controllers/auth.controller")
+const { protect } = require("../middleware/auth.middleware");
+const {
+    register,
+    login,
+    getCurrentUser,
+    updateProfile,
+} = require("../controllers/auth.controller");
 
-// all rooutes
-router.post("/register",register);
-router.post("/login",login);
+// Public routes
+router.post("/register", register);
+router.post("/login", login);
 
-module.exports = router
+// Protected routes
+router.get("/me", protect, getCurrentUser);
+router.patch("/me", protect, updateProfile);
+
+module.exports = router;
