@@ -378,3 +378,36 @@ test("validation errors expose per field details", async () => {
     assert.equal(typeof response.body.errors.title, "string");
 });
 
+test("the CORS allow-list matches exact origins and wildcard sub-domains", () => {
+    const { isOriginAllowed } = require("../config/cors");
+
+    const allowed = [
+        "http://localhost:5173",
+        "https://notiva.vercel.app",
+        "https://*.vercel.app",
+    ];
+
+    assert.equal(isOriginAllowed("http://localhost:5173", allowed), true);
+    assert.equal(isOriginAllowed("https://notiva.vercel.app", allowed), true);
+    assert.equal(isOriginAllowed("https://notiva-abc123.vercel.app", allowed), true);
+    assert.equal(isOriginAllowed("https://notiva-git-main-xyz789.vercel.app", allowed), true);
+
+    assert.equal(isOriginAllowed("https://evil.example.com", allowed), false);
+    assert.equal(isOriginAllowed("https://notiva.vercel.app.evil.com", allowed), false);
+    assert.equal(isOriginAllowed("https://vercel.app.evil.com", allowed), false);
+    assert.equal(isOriginAllowed("http://localhost:5174", allowed), false);
+});
+
+test("a wildcard allow-list entry permits every origin", () => {
+    const { isOriginAllowed } = require("../config/cors");
+
+    assert.equal(isOriginAllowed("https://anything.example.com", ["*"]), true);
+    assert.equal(isOriginAllowed("https://anything.example.com", ["https://only.this"]), false);
+});
+
+test("requests without an Origin header are allowed", () => {
+    const { isOriginAllowed } = require("../config/cors");
+
+    assert.equal(isOriginAllowed(undefined, ["https://only.this"]), true);
+});
+

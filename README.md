@@ -84,7 +84,7 @@ NOTIVA/
 │   ├── vercel.json            # Vercel SPA fallback
 │   ├── .env.example
 │   └── vite.config.js
-├── render.yaml                # Render blueprint (API + static site)
+├── render.yaml                # Render blueprint for the API
 ├── Development_checklist.md
 └── README.md
 ```
@@ -456,7 +456,7 @@ Every failure returns JSON:
 | --- | --- |
 | `400` | Validation or malformed input |
 | `401` | Missing, invalid or expired token / bad credentials |
-| `403` | Authenticated but not permitted |
+| `403` | Origin is not in `CORS_ORIGINS`, or the account lacks the required role |
 | `404` | Resource does not exist or is not owned by the caller |
 | `409` | Duplicate email or username |
 | `429` | Rate limit exceeded |
@@ -484,42 +484,129 @@ Every failure returns JSON:
 
 ## Deployment
 
-A [Render](https://render.com) blueprint is included in `render.yaml` and
-declares both services (the Node API and the static frontend). On Render,
-choose **New → Blueprint**, point it at this repository, then fill in the
-`sync: false` variables it asks for: `MONGODB_URI`, `CORS_ORIGINS` and
-`VITE_API_URL`.
+This project is set up for **Vercel (frontend) + Render (API) + MongoDB Atlas
+(database)**. Nothing in the code is bound to a local machine — the frontend
+reads the API URL from `VITE_API_URL` and the API reads the database URL from
+`MONGODB_URI`, so deploying is a matter of setting environment variables.
 
-The same steps work on any other host:
+Deploy in this order, because each step depends on the previous one:
 
-### Backend
-
-The API is a standard Node.js application and runs on any Node host (Render,
-Railway, Fly.io, Azure App Service, a VPS…). Build and start commands:
-
-```bash
-npm install --omit=dev
-npm start
+```
+1. MongoDB Atlas   -> gives you MONGODB_URI
+2. Render (API)    -> needs MONGODB_URI, gives you the API URL
+3. Vercel (web app)-> needs the API URL
 ```
 
-Set `MONGODB_URI`, `JWT_SECRET`, `CORS_ORIGINS` and `NODE_ENV=production` in
-the host's environment panel — never in the repository. `backend/Procfile`
-declares the start command for Heroku-style hosts.
+### 1. MongoDB Atlas (database)
 
-### Frontend
+1. Create a free **M0 shared** cluster.
+2. **Database Access** → add a user. Give it the `readWrite` role on **only**
+   the `notiva` database rather than `readWriteAnyDatabase`.
+3. **Network Access** → allow access from `0.0.0.0/0`. Render's free tier has
+   no fixed outbound IP, so the database cannot be locked to a single address.
+   (A paid Render plan gives you static outbound IPs you can allow-list
+   instead.)
+4. Copy the connection string from **Deployments → Atlas Cluster**:
 
-`npm run build` produces a static bundle in `dist/`. Deploy it to any static
-host (Vercel, Netlify, Cloudflare Pages, GitHub Pages).
+   ```
+   mongodb+srv://<user>:<password>@<cluster>.mongodb.net/notiva?retryWrites=true&w=majority
+   ```
 
-Because the app uses the HTML5 history router, configure the host to rewrite
-all unknown paths to `/index.html`:
+   If your password contains `@ : / ? # [ ] %`, it must be percent-encoded
+   (`@` becomes `%40`) or the driver cannot parse the URI.
 
-- **Vercel** — `frontend/vercel.json` (already included)
-- **Netlify** — `frontend/public/_redirects` (already included)
-- **Render** — the `routes` block in `render.yaml`
-- **nginx** — `try_files $uri $uri/ /index.html;`
+### 2. Render (API)
 
-Finally set `VITE_API_URL` to the public API URL (including `/api`) and rebuild.
+Create a **Web Service** from this repository:
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `backend` |
+| Build Command | `npm install --omit=dev` |
+| Start Command | `npm start` |
+| Health Check Path | `/api/health` |
+
+`render.yaml` in the repository root declares exactly this, so you can also
+use **New → Blueprint** and let Render fill the form in.
+
+`--omit=dev` matters: `mongodb-memory-server` is a test-only dependency whose
+`postinstall` hook downloads a ~100MB MongoDB binary. Production does not need
+it, and the download commonly slows down or breaks the build.
+
+Add these under **Environment**:
+
+| Variable | Value |
+| --- | --- |
+| `MONGODB_URI` | the Atlas connection string from step 1 |
+| `JWT_SECRET` | let Render generate it, or paste `node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"` |
+| `NODE_ENV` | `production` |
+| `JWT_EXPIRES_IN` | `1d` |
+| `CORS_ORIGINS` | the Vercel URL — see step 3 |
+
+Do **not** set `PORT`. Render injects it and the server listens on it
+automatically.
+
+Render gives you a URL such as `https://notiva-backend.onrender.com`, so your
+API base URL is `https://notiva-backend.onrender.com/api`.
+
+> The free tier sleeps after 15 minutes of inactivity, so the first request
+> after a pause takes ~50 seconds while the service wakes up. The
+> `healthCheckPath` above keeps Render probing it so it stays warm.
+
+### 3. Vercel (frontend)
+
+Import the repository into Vercel:
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `frontend` |
+| Framework Preset | Vite |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+
+Add the environment variable:
+
+| Variable | Value |
+| --- | --- |
+| `VITE_API_URL` | `https://notiva-backend.onrender.com/api` |
+
+Vite inlines `VITE_*` variables at **build** time, so changing the API URL
+requires a new deployment, not just a restart.
+
+`frontend/vercel.json` already rewrites unknown paths to `/index.html`, which
+is what the HTML5 history router needs for deep links like `/dashboard`.
+
+### 4. Point the API back at the frontend
+
+Now that the Vercel URL exists, set it on Render and redeploy the API:
+
+```
+CORS_ORIGINS=https://your-app.vercel.app
+```
+
+To let Vercel **preview** deployments work as well, use a wildcard:
+
+```
+CORS_ORIGINS=https://your-app.vercel.app,https://*.vercel.app
+```
+
+A `*` in an entry matches any sub-domain of it. `https://*.vercel.app` matches
+`https://your-app-abc123.vercel.app` but not `https://your-app.vercel.app.evil.com`.
+
+Test the deployed API with:
+
+```bash
+curl https://notiva-backend.onrender.com/api/health
+```
+
+You should see `"status":"OK"` and `"database":"connected"`.
+
+### Other hosts
+
+The API is a standard Node.js application and runs on any Node host (Railway,
+Fly.io, Azure App Service, a VPS…) — `backend/Procfile` declares the start
+command for Heroku-style hosts. The frontend is a static bundle in `dist/`;
+for nginx use `try_files $uri $uri/ /index.html;`.
 
 ---
 
@@ -535,7 +622,20 @@ or has a `JWT_SECRET` shorter than 32 characters.
 pass or raise `AUTH_RATE_LIMIT_MAX` / `RATE_LIMIT_MAX`.
 
 **`Origin ... is not allowed by CORS`** — add the frontend origin to
-`CORS_ORIGINS` (comma separated) and restart the API.
+`CORS_ORIGINS` (comma separated) and restart the API. On Render, changing an
+environment variable triggers a redeploy.
+
+**`MongoDB connection failed` in production** — the Atlas IP allow-list is
+missing Render's outbound address. Add `0.0.0.0/0` under **Network Access**
+(or the static IPs of a paid Render plan).
+
+**The browser calls `localhost:5000` in production** — `VITE_API_URL` is
+missing in the Vercel project, or the project was not redeployed after it was
+added. Vite reads the value at build time.
+
+**The API works but the frontend gets `403`** — `CORS_ORIGINS` on Render does
+not include the Vercel URL, and the two must match exactly (scheme, host and
+port).
 
 **Notes stay empty after login** — the browser is calling the wrong API. Check
 `VITE_API_URL` in `frontend/.env` and restart the dev server (Vite only reads

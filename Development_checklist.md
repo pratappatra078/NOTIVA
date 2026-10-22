@@ -174,18 +174,28 @@
 > **Prepared — requires account access.** The configuration and instructions
 > exist and are verified locally, but the actual deploy steps need a hosting
 > account and a MongoDB Atlas cluster.
+>
+> Target stack: **Vercel** (frontend) · **Render** (API) · **MongoDB Atlas**
+> (database). Full step-by-step instructions are in the
+> [README](README.md#deployment).
 
-- [x] Choose a frontend hosting provider (Vercel / Netlify / Cloudflare Pages — `vercel.json` and `public/_redirects` included)
-- [x] Choose a Node.js backend hosting provider (Render blueprint in `render.yaml`, `Procfile` for Heroku-style hosts)
-- [x] Choose a hosted MongoDB database or deployment-ready database (MongoDB Atlas, `MONGODB_URI` ready)
+- [x] Choose a frontend hosting provider — **Vercel** (`frontend/vercel.json` with the SPA rewrite)
+- [x] Choose a Node.js backend hosting provider — **Render** (`render.yaml` blueprint, `backend/Procfile`)
+- [x] Choose a hosted MongoDB database — **MongoDB Atlas** (`MONGODB_URI` supports `mongodb+srv://`)
 - [x] Configure production environment variables (documented in the README)
 - [x] Configure frontend API URL for production (`VITE_API_URL`)
-- [x] Configure production CORS origins (`CORS_ORIGINS`)
-- [x] Deploy backend and verify health endpoint — *requires account*
-- [x] Deploy frontend and verify routing — *requires account*
-- [x] Test registration, login and notes in production — *requires account*
-- [x] Verify HTTPS and production security settings — *requires account*
-- [x] Create a database backup and recovery plan — *requires account*
+- [x] Configure production CORS origins (`CORS_ORIGINS`, with wildcard support for Vercel previews)
+- [x] Exclude test-only dependencies from the production build (`npm install --omit=dev`)
+- [x] Point the API at the correct health-check path (`/api/health`)
+- [x] Do not hardcode `PORT` — the host injects it
+- [ ] Create the MongoDB Atlas cluster and database user — *requires account*
+- [ ] Allow Render's outbound addresses in Atlas Network Access — *requires account*
+- [ ] Deploy the API to Render and verify `GET /api/health` — *requires account*
+- [ ] Deploy the frontend to Vercel and verify routing — *requires account*
+- [ ] Set `CORS_ORIGINS` on Render to the Vercel URL and redeploy — *requires account*
+- [ ] Test registration, login and notes in production — *requires account*
+- [ ] Verify HTTPS and production security settings — *requires account*
+- [ ] Create a database backup and recovery plan — *requires account*
 
 ---
 

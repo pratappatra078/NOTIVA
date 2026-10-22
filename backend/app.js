@@ -5,7 +5,8 @@ const morgan = require("morgan");
 const rateLimit = require("express-rate-limit");
 const mongoose = require("mongoose");
 
-const { getEnv, getCorsOrigins } = require("./config/env");
+const { getEnv } = require("./config/env");
+const { buildCorsOptions } = require("./config/cors");
 const { sanitizeBody } = require("./middleware/sanitize.middleware");
 const { notFound, errorHandler } = require("./middleware/error.middleware");
 
@@ -25,29 +26,8 @@ function createApp() {
         })
     );
 
-    const allowedOrigins = getCorsOrigins(env);
-
-    app.use(
-        cors({
-            origin(origin, callback) {
-                // Allow same-origin/non-browser callers (curl, health checks).
-                if (!origin) {
-                    return callback(null, true);
-                }
-
-                if (allowedOrigins.includes(origin)) {
-                    return callback(null, true);
-                }
-
-                return callback(new Error(`Origin ${origin} is not allowed by CORS`));
-            },
-            methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
-            credentials: true,
-        })
-    );
-
-    app.use(express.json({ limit: "100kb" }));
-    app.use(express.urlencoded({ extended: true, limit: "100kb" }));
+    app.use(cors(buildCorsOptions(env)));
+    app.use(express.json({ limit: "100kb" }));    app.use(express.urlencoded({ extended: true, limit: "100kb" }));
     app.use(sanitizeBody);
 
     if (!isTest) {
