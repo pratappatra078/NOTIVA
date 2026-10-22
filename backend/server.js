@@ -11,8 +11,10 @@ async function startServer() {
 
     const app = createApp();
 
-    const server = app.listen(env.PORT, () => {
-        console.log(`NOTIVA server running on port ${env.PORT} (${env.NODE_ENV})`);
+    const PORT = process.env.PORT || env.PORT || 5000;
+
+    const server = app.listen(PORT, "0.0.0.0", () => {
+        console.log(`NOTIVA server running on port ${PORT} (${env.NODE_ENV})`);
     });
 
     const shutdown = (signal) => {
