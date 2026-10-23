@@ -2,11 +2,13 @@ const express = require("express"); // Import the Express framework.
 const cors = require("cors"); // Import CORS middleware for cross-origin requests.
 require("dotenv").config(); // Load environment variables from the .env file.
 const connectDB = require("./config/db"); // Import the MongoDB connection helper.
+const authRoutes = require("./routes/authRoutes");
 
 const app = express(); // Create the Express application instance.
 
 app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" })); // Allow requests from the configured client origin.
 app.use(express.json()); // Parse incoming JSON request bodies.
+app.use("/api/auth", authRoutes);
 
 app.get("/api/health", (req, res) => { // Register the API health check route.
   res.status(200).json({ status: "ok", message: "Notiva API is running" }); // Return a successful health response.
