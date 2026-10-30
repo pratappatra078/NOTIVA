@@ -1,14 +1,16 @@
+# Dependencies
 node_modules/
-bundle.js
-npm-debug.log
 
-/.idea
-/public
-
+# Environment variables
 .env
-.passport.js
-.DS_Store
+.env.*
+!.env.example
 
-build/
+# Logs
+*.log
+
+# Build files
 dist/
-client/.parcel-cache
+
+# OS files
+.DS_Store
