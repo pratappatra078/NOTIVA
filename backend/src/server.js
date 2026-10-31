@@ -8,12 +8,14 @@ const app = express()
 
 const cookieParser = require("cookie-parser");
 const authMiddleware = require("./middleware/authMiddleware.js");
+const noteRoutes = require("./routes/noteRoutes.js");
 
 // middleware
 app.use(express.json())
 app.use(cookieParser());
 
 app.use("/api/auth",authRouters);
+app.use("/api/notes",noteRoutes);
 
 // health check
 app.get("/",(req,res)=>{
