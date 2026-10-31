@@ -165,4 +165,4 @@ const loginUser = async (req,res) =>{
         })
     }
 }
-module.exports = { registerUser,loginUser };g
+module.exports = { registerUser,loginUser };

@@ -6,7 +6,8 @@ const connectDB = require("./config/db.js");
 const authRouters = require("./routes/authRoutes.js")
 const app = express()
 
-const cookieParser = require("cookie-parser")
+const cookieParser = require("cookie-parser");
+const authMiddleware = require("./middleware/authMiddleware.js");
 
 // middleware
 app.use(express.json())
@@ -19,6 +20,15 @@ app.get("/",(req,res)=>{
     res.status(200).json({
         success: true,
         message: "NOTIVA API is running"
+    })
+})
+
+// temporary protected route
+app.get("/api/protected",authMiddleware,(req,res)=>{
+    res.status(200).json({
+        success: true,
+        message: "You are authenticated",
+        user: req.user,
     })
 })
 
