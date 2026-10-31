@@ -1,13 +1,23 @@
 const express = require("express")
-
 const router = express.Router();
 
+
 // Import register controller here
-const { registerUser,loginUser } = require("../controllers/authController.js")
+const { 
+    registerUser,
+    loginUser, 
+    logoutUser,
+    getCurrentUser 
+} = require("../controllers/authController.js")
 
+const authMiddleware = require("../middleware/authMiddleware.js")
 
-// Register endpoint here
+// Public route
 router.post("/register",registerUser);
 router.post("/login",loginUser);
+router.post("/logout",logoutUser);
 
-module.exports = router
+// Protected routes
+router.get("/me",authMiddleware,getCurrentUser);
+
+module.exports = router;

@@ -165,4 +165,62 @@ const loginUser = async (req,res) =>{
         })
     }
 }
-module.exports = { registerUser,loginUser };
+
+// logout user
+const logoutUser = async(req,res) =>{
+    try{
+        // clear authentication cookie
+        res.clearCookie("token",{
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            samesite: "lax"
+        });
+        return res.status(200).json({
+            success: true,
+            message: "Logout successful"
+        })
+
+    }catch(error){
+        console.error(`Logout failed:`,error.message);
+
+        return res.status(401).json({
+            success: false,
+            message: `Logout operation failed`
+        })
+    }
+}
+
+// getCurrentUser 
+const getCurrentUser = async(req,res)=>{
+    try{
+        const user = await User.findById(req.user.userId);
+
+        if(!user){
+            return res.status(404).json({
+                success: false,
+                message: `User not found`
+            });
+        }
+
+        return res.status(200).json({
+            sucess: true,
+            message: `User fetch successfully`,
+            user:{
+                id: user._id,
+                name: user.name,
+                email:user.email,
+                createdAt: user.createdAt
+            }
+        });
+    }
+    catch(error){
+        console.error(`Unable to fetch user information:`,error.message);
+
+        return res.status(401).json({
+            success: false,
+            message: `unable to get user `
+        })
+    }
+}
+
+module.exports = { registerUser,loginUser,logoutUser,getCurrentUser };
