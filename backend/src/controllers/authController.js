@@ -1,5 +1,6 @@
 const User = require("../models/User.js")
 const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken")
 
 // Register User
 const registerUser = async (req,res) =>{
@@ -85,4 +86,83 @@ const registerUser = async (req,res) =>{
     }
 }
 
-module.exports = { registerUser };
+// login user
+const loginUser = async (req,res) =>{
+    try{
+        // 1.extract email & password 
+        const {email,password } = req.body;
+
+        // 2.check if both are exist or not
+        if(!email || !password){
+            return res.status(400).json({
+                success: false,
+                message: "All fields are required"
+            })
+        }
+
+        // 3.normalized the email
+        const normalizedEmail = email.trim().toLowerCase();
+
+        // 4.find the user 
+        const user = await User.findOne({
+            email: normalizedEmail,
+        }).select("+password")
+
+        // if email cannot found 
+        if(!user){
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password"
+            })
+        }
+
+        // 5.compare password
+        const isMatch = await bcrypt.compare(
+            password,
+            user.password,
+        );
+        if(!isMatch){
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password"
+            })
+        }
+
+        // 6. generate jwt 
+        const token = jwt.sign(
+            { userId : user._id},
+            process.env.JWT_SECRET,
+            { 
+                expiresIn: process.env.JWT_EXPIRES_IN || "1d"
+            }
+        );
+        
+        // 7. set the http-only cookie 
+        res.cookie("token",token,{
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            maxAge : 24*60*60*1000
+        })
+        
+        // 8.Return user information without password
+        return res.status(200).json({
+            success: true,
+            message: `login successful`,
+            user:{
+                id: user._id,
+                name: user.name,
+                email: user.email,
+            }
+        });
+    }
+    catch(error){
+        console.error(`Login failed! :`,error.message);
+
+        return res.status(500).json({
+            success: false,
+            message:"Internal server error"
+        })
+    }
+}
+module.exports = { registerUser,loginUser };g

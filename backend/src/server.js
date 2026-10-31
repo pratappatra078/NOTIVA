@@ -6,10 +6,13 @@ const connectDB = require("./config/db.js");
 const authRouters = require("./routes/authRoutes.js")
 const app = express()
 
+const cookieParser = require("cookie-parser")
+
 // middleware
 app.use(express.json())
-app.use("/api/auth",authRouters);
+app.use(cookieParser());
 
+app.use("/api/auth",authRouters);
 
 // health check
 app.get("/",(req,res)=>{
