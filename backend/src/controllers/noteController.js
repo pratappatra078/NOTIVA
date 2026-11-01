@@ -63,4 +63,38 @@ const getAllNotes = async (req,res)=>{
     }
 }
 
-module.exports = { createNote,getAllNotes }
+// get single note
+const getNoteById = async(req,res) =>{
+    try{
+        const { id } = req.params;
+
+        const note = await Note.findOne({
+            _id: id,
+            userId: req.user.userId,
+            isDeleted: false,
+        })
+
+        if(!note){
+            return res.status(404).json({
+                success: false,
+                message: `Note not found`
+            })
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: `Note fetch successfully `,
+            note,
+        })
+    }
+    catch(error){
+        console.error(`Get notes error`,error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: `Unable to fetch note`
+        })
+    }
+}
+
+module.exports = { createNote,getAllNotes,getNoteById }
