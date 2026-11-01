@@ -40,9 +40,17 @@ const createNote = async (req,res)=>{
 
 // get all notes
 const getAllNotes = async (req,res)=>{
+    // extrack  query parameter
     try{
         // get paginaion parameter
-        let { page = 1,limit = 10 } = req.query;
+        let { 
+            page = 1,
+            limit = 10,
+            sort = "updated",
+            pinned,
+            color,
+            tag,
+        } = req.query;
 
         page = Number(page);
         limit = Number(limit);
@@ -56,6 +64,47 @@ const getAllNotes = async (req,res)=>{
                 success: false,
                 message: `Invalid pagination parameters`
             })
+        }
+        // validate sorting
+        const allowedSorts = ["latest","oldest","updated"]
+
+        if (!allowedSorts.includes(sort)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid sort option"
+            });
+        }
+        // build dynamic filter
+        const filter = {
+            userId: req.user.userId,
+            isDeleted: false
+        }
+
+        if (pinned !== undefined) {
+            if (pinned !== "true" && pinned !== "false") {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid pinned value"
+                });
+            }
+
+            filter.isPinned = pinned === "true";
+        }
+        if (color) {
+            filter.color = color;
+        }
+
+        if (tag) {
+            filter.tags = tag;
+        }
+
+        // 5. Configure sorting
+        let sortOption = { updatedAt: -1 };
+
+        if (sort === "latest") {
+            sortOption = { createdAt: -1 };
+        } else if (sort === "oldest") {
+            sortOption = { createdAt: 1 };
         }
 
         // calculate skip 
@@ -86,6 +135,12 @@ const getAllNotes = async (req,res)=>{
                 totalPages,
                 hasNextPage: page< totalPages,
                 hasPrevPage: page>1
+            },
+            filters:{
+                sort,
+                pinned: pinned?? null,
+                color: color ?? null,
+                tag: tag ?? null
             },
             notes
         });
