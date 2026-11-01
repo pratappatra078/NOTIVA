@@ -6,7 +6,8 @@ const router = express.Router();
 const {
     createNote,
     getAllNotes,
-    getNoteById
+    getNoteById,
+    updateNote
 } = require("../controllers/noteController.js")
 
 // Import middleware
@@ -16,5 +17,7 @@ const authMiddleware = require("../middleware/authMiddleware.js")
 router.post("/",authMiddleware,createNote);
 router.get("/",authMiddleware,getAllNotes);
 router.get("/:id",authMiddleware,getNoteById);
+
+router.put("/:id",authMiddleware,updateNote);
 
 module.exports = router

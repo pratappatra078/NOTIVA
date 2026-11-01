@@ -97,4 +97,67 @@ const getNoteById = async(req,res) =>{
     }
 }
 
-module.exports = { createNote,getAllNotes,getNoteById }
+// Update note
+const updateNote = async(req,res)=>{
+    try{
+        const { id } =  req.params;
+        const { title, content , color , tags } = req.body;
+
+        console.log("Received title:", title);
+        console.log("Request body:", req.body);
+
+        // validate title if provided
+        if(title !== undefined && (typeof title !== "string" || title.trim() === "")){
+            return res.status(400).json({
+                success: false,
+                message: "Title cannot be empty"
+            })
+        }
+
+        // 2. create update object 
+        const updates = {}
+
+        // ensure not to update if the user doesn't give the data 
+        if(title !== undefined) updates.title = title.trim();
+        if(content !== undefined) updates.content = content;
+        if(color !== undefined ) updates.color = color;
+        if( tags !== undefined ) updates.tags = tags;
+
+        // find & update note 
+        const note = await Note.findOneAndUpdate(
+            {
+                _id: id,
+                userId: req.user.userId,
+                isDeleted: false
+            },
+            {
+                $set: updates
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if(!note){
+            return res.status(404).json({
+                success: false,
+                message: "Note not found"
+            })
+        }
+        return res.status(200).json({
+            success: true,
+            message: "Note updated successfully",
+            note
+        })
+    }
+    catch(error){
+        console.error(`Update note error `,error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to update note"
+        })
+    }
+}
+module.exports = { createNote,getAllNotes,getNoteById,updateNote }
