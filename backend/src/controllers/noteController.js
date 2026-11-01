@@ -274,6 +274,41 @@ const restoreNote = async (req,res)=>{
         })
     }
 }
+
+// Permanet Delete note 
+const permanentDeleteNote = async (req,res) =>{
+    try{
+        const { id } = req.params;
+
+        const note = await Note.findOneAndDelete(
+            {
+                _id: id,
+                userId: req.user.userId,
+                isDeleted: true
+            });
+
+            // check whether note exists or not
+            if(!note){
+                return res.status(404).json({
+                    success: false,
+                    message: `Trash note not found`
+                })
+            }
+
+            return res.status(200).json({
+                success: true,
+                message: `Note permanently deleted`
+            })
+    }
+    catch(error){
+        console.error(`Permanent delete error `,error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to permanently delete note"
+        })
+    }
+}
 module.exports = { 
     createNote,
     getAllNotes,
@@ -281,5 +316,6 @@ module.exports = {
     updateNote,
     deleteNote,
     getTrshNotes ,
-    restoreNote
+    restoreNote,
+    permanentDeleteNote,
 }
