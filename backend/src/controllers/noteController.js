@@ -202,4 +202,36 @@ const deleteNote = async (req,res)=>{
         })
     }
 }
-module.exports = { createNote,getAllNotes,getNoteById,updateNote,deleteNote }
+
+// get all trashed notes
+const getTrshNotes = async(req,res)=>{
+    try{
+        const notes = await Note.find({
+            userId: req.user.userId,
+            isDeleted: true,
+        }).sort({deletedAt: -1});
+
+        return res.status(200).json({
+            success: true,
+            message: "Trash notes fetch successfully",
+            totalNotes: notes.length,
+            notes,
+        })
+    }
+    catch(error){
+        console.error(`Get trash error`,error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: `Unable to fetch trash notes .`
+        })
+    }
+}
+module.exports = { 
+    createNote,
+    getAllNotes,
+    getNoteById,
+    updateNote,
+    deleteNote,
+    getTrshNotes 
+}
