@@ -103,9 +103,6 @@ const updateNote = async(req,res)=>{
         const { id } =  req.params;
         const { title, content , color , tags } = req.body;
 
-        console.log("Received title:", title);
-        console.log("Request body:", req.body);
-
         // validate title if provided
         if(title !== undefined && (typeof title !== "string" || title.trim() === "")){
             return res.status(400).json({
@@ -160,4 +157,49 @@ const updateNote = async(req,res)=>{
         })
     }
 }
-module.exports = { createNote,getAllNotes,getNoteById,updateNote }
+
+//soft delete note
+const deleteNote = async (req,res)=>{
+    try{
+        const {id} = req.params;
+
+        const note = await Note.findOneAndUpdate(
+            {
+                _id: id,
+                userId: req.user.userId,
+                isDeleted: false
+            },{
+                $set: { 
+                    isDeleted:true,
+                    deletedAt: new Date()
+                } 
+            },
+            {
+                returnDocument: "after",
+                runValidators: true,
+            }
+
+        )
+        // if note is not exist
+        if(!note){
+            return res.status(404).json({
+                success: false,
+                message: `Note not found`
+            })
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: `Note has been moved to trashed.`
+        })
+    }
+    catch(error){
+        console.error(`Delete note error:`,error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: `Unable to delete note`
+        })
+    }
+}
+module.exports = { createNote,getAllNotes,getNoteById,updateNote,deleteNote }
