@@ -227,11 +227,59 @@ const getTrshNotes = async(req,res)=>{
         })
     }
 }
+
+// Restore note 
+const restoreNote = async (req,res)=>{
+    try{
+        const { id } = req.params;
+
+        // find note
+        const note =await Note.findOneAndUpdate(
+            {
+                _id:id,
+                userId: req.user.userId,
+                isDeleted: true
+            },
+            {
+                $set:{
+                    isDeleted: false,
+                    deletedAt: null
+                }
+            },{
+                returnDocument: "after",
+                runValidators: true
+            }
+        )
+
+        // validate note
+        if(!note){
+            return res.status(404).json({
+                success: false,
+                message: `Trashed note not found`
+            })
+        }
+
+        return res.status(200).json({
+            success: true,
+            messsage: `Note restored successfully`,
+            note,
+        })
+    }
+    catch(error){
+        console.error(`Restore note error`,error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: `Unable to restore`
+        })
+    }
+}
 module.exports = { 
     createNote,
     getAllNotes,
     getNoteById,
     updateNote,
     deleteNote,
-    getTrshNotes 
+    getTrshNotes ,
+    restoreNote
 }
