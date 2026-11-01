@@ -453,6 +453,58 @@ const searchNotes = async (req,res)=>{
     }
 }
 
+// Toggle pin note
+const togglePinNote = async (req,res) =>{
+    try{
+        const { id } = req.params;
+
+        // Find user's active note
+        const existingNote = await Note.findOne({
+            _id: id,
+            userId: req.user.userId,
+            isDeleted: false
+        });
+
+        if (!existingNote) {
+            return res.status(404).json({
+                success: false,
+                message: "Note not found"
+            });
+        }
+
+        const note = await Note.findOneAndUpdate(
+            {
+                _id:id,
+                userId: req.user.userId,
+                isDeleted: false,
+            },
+            {
+                $set:{
+                    isPinned: !existingNote.isPinned
+                }
+            },{
+                returnDocument: "after",
+                runValidators: true
+            }
+        )
+        return res.status(200).json({
+                success: true,
+                message: note.isPinned
+                ?"Note pinned successfully"
+                :"Note unpinned successfully",
+                note
+            })
+    }
+    catch(error){
+        console.error(`Toggle pin error `,error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to pin status"
+        })
+    }
+}
+
 module.exports = { 
     createNote,
     getAllNotes,
@@ -462,5 +514,6 @@ module.exports = {
     getTrshNotes ,
     restoreNote,
     permanentDeleteNote,
-    searchNotes
+    searchNotes,
+    togglePinNote
 }
