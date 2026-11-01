@@ -11,7 +11,8 @@ const {
     deleteNote,
     getTrshNotes,
     restoreNote,
-    permanentDeleteNote
+    permanentDeleteNote,
+    searchNotes
 } = require("../controllers/noteController.js")
 
 // Import middleware
@@ -21,6 +22,7 @@ const authMiddleware = require("../middleware/authMiddleware.js")
 router.post("/",authMiddleware,createNote);
 router.get("/",authMiddleware,getAllNotes);
 router.get("/trash",authMiddleware,getTrshNotes)
+router.get("/search",authMiddleware,searchNotes);
 
 router.get("/:id",authMiddleware,getNoteById);
 
@@ -28,5 +30,6 @@ router.put("/:id",authMiddleware,updateNote);
 router.delete("/:id",authMiddleware,deleteNote);
 router.patch("/:id/restore",authMiddleware,restoreNote);
 router.delete("/:id/permanent",authMiddleware,permanentDeleteNote);
+
 
 module.exports = router

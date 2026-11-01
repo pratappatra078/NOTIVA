@@ -309,6 +309,58 @@ const permanentDeleteNote = async (req,res) =>{
         })
     }
 }
+
+// Search Notes
+const searchNotes = async (req,res)=>{
+    try{
+        const {q } = req.query;
+
+        // validate search query
+        if(!q || !q.trim()){
+            return res.status(404).json({
+                success: false,
+                message: "Search query is required"
+            })
+        }
+        
+        const searchTerm = q.trim();
+        
+        // search notes
+        const notes = await Note.find({
+            userId: req.user.userId,
+            isDeleted: false,
+            $or:[
+                {
+                    title:{
+                        $regex: searchTerm,
+                        $options: "i"
+                    }
+                },{
+                    content:{
+                        $regex: searchTerm,
+                        $options: "i"
+                    }
+                }
+            ]
+        }).sort({updateAt: -1});
+
+        return res.status(200).json({
+            success: true,
+            message: `Notes search successfully`,
+            totalNotes : notes.length,
+            notes
+        })
+    }
+    catch(error){
+        console.error(`Search note error`,error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to search notes"
+        })
+    }
+}
+
 module.exports = { 
     createNote,
     getAllNotes,
@@ -318,4 +370,5 @@ module.exports = {
     getTrshNotes ,
     restoreNote,
     permanentDeleteNote,
+    searchNotes
 }
