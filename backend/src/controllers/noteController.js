@@ -41,15 +41,52 @@ const createNote = async (req,res)=>{
 // get all notes
 const getAllNotes = async (req,res)=>{
     try{
-        const notes = await Note.find({
-            userId : req.user.userId,
-            isDeleted: false,
-        }).sort({updatedAt : -1});
+        // get paginaion parameter
+        let { page = 1,limit = 10 } = req.query;
+
+        page = Number(page);
+        limit = Number(limit);
+
+        // validate pagination 
+        if(
+            !Number.isInteger(page) || page < 1 || 
+            !Number.isInteger(limit) || limit < 1 || limit > 100
+        ){
+            return res.status(400).json({
+                success: false,
+                message: `Invalid pagination parameters`
+            })
+        }
+
+        // calculate skip 
+        const skip = (page - 1) * limit;
+
+        // fetch note & count in parallel
+        const [ notes,totalNotes] = await Promise.all([
+            Note.find({
+                userId: req.user.userId,
+                isDeleted: false,
+            })
+            .sort({ updatedAt: -1})
+            .skip(skip)
+            .limit(limit),
+            Note.countDocuments({
+                userId: req.user.userId,
+                isDeleted: false
+            })
+        ]);
+        const totalPages = Math.ceil(totalNotes/limit)
 
         return res.status(200).json({
             success: true,
-            message: `Notes succesfully fetch from the database.`,
-            totalNotes: notes.length,
+            pagination:{
+                currentPage: page,
+                limit,
+                totalNotes,
+                totalPages,
+                hasNextPage: page< totalPages,
+                hasPrevPage: page>1
+            },
             notes
         });
     }
@@ -324,7 +361,7 @@ const searchNotes = async (req,res)=>{
         }
         
         const searchTerm = q.trim();
-        
+
         // search notes
         const notes = await Note.find({
             userId: req.user.userId,
