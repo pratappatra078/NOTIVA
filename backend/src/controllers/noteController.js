@@ -38,4 +38,29 @@ const createNote = async (req,res)=>{
     }
 }
 
-module.exports = { createNote }
+// get all notes
+const getAllNotes = async (req,res)=>{
+    try{
+        const notes = await Note.find({
+            userId : req.user.userId,
+            isDeleted: false,
+        }).sort({updatedAt : -1});
+
+        return res.status(200).json({
+            success: true,
+            message: `Notes succesfully fetch from the database.`,
+            totalNotes: notes.length,
+            notes
+        });
+    }
+    catch(error){
+        console.error(`Cannot get all notes :`,error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: `unable to fetch notes`
+        })
+    }
+}
+
+module.exports = { createNote,getAllNotes }

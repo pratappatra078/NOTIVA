@@ -42,6 +42,9 @@ const noteSchema = new mongoose.Schema(
         timestamps: true
     }
 )
+// compound index
+noteSchema.index({ userId: 1,updatedAt: -1 });
 
+// create model 
 const Note = mongoose.model("Note",noteSchema);
 module.exports = Note;
