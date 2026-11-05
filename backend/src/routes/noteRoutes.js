@@ -14,6 +14,7 @@ const {
     permanentDeleteNote,
     searchNotes,
     togglePinNote,
+    getPinnedNotes,
 
 } = require("../controllers/noteController.js")
 
@@ -25,6 +26,7 @@ router.post("/",authMiddleware,createNote);
 router.get("/",authMiddleware,getAllNotes);
 router.get("/trash",authMiddleware,getTrshNotes)
 router.get("/search",authMiddleware,searchNotes);
+router.get("/pinned",authMiddleware,getPinnedNotes);
 
 router.get("/:id",authMiddleware,getNoteById);
 

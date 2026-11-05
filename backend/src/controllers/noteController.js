@@ -504,7 +504,32 @@ const togglePinNote = async (req,res) =>{
         })
     }
 }
+ 
+// get pinned notes
+const getPinnedNotes = async(req,res) =>{
+    try{
+        const notes = await Note.find({
+            userId : req.user.userId,
+            isDeleted: false,
+            isPinned: true,
+        }).sort({updatedAt: -1});
 
+        return res.status(200).json({
+            success: true,
+            message: `pinned notes Fetch successfully.`,
+            totalNotes: notes.length,
+            notes,
+        })
+    }
+    catch(error){
+        console.error(`Get pinned notes error: error.message`);
+
+        return res.status(500).json({
+            success: false,
+            message: `Unable to fetch pinned notes`
+        })
+    }
+}
 module.exports = { 
     createNote,
     getAllNotes,
@@ -515,5 +540,6 @@ module.exports = {
     restoreNote,
     permanentDeleteNote,
     searchNotes,
-    togglePinNote
+    togglePinNote,
+    getPinnedNotes
 }
