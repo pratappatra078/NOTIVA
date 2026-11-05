@@ -15,6 +15,7 @@ const {
     searchNotes,
     togglePinNote,
     getPinnedNotes,
+    updateNoteTags,
 
 } = require("../controllers/noteController.js")
 
@@ -35,6 +36,6 @@ router.delete("/:id",authMiddleware,deleteNote);
 router.patch("/:id/restore",authMiddleware,restoreNote);
 router.delete("/:id/permanent",authMiddleware,permanentDeleteNote);
 router.post("/:id/pin",authMiddleware,togglePinNote)
-
+router.patch("/:id/tags",authMiddleware,updateNoteTags)
 
 module.exports = router

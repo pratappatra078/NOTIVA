@@ -530,6 +530,58 @@ const getPinnedNotes = async(req,res) =>{
         })
     }
 }
+
+// update tags 
+const updateNoteTags = async(req,res) =>{
+    try{
+        const { id } = req.params;
+        const { tags } = req.body;
+
+        console.log("Note ID:", id);
+        console.log("User ID:", req.user.userId);
+
+        if(!Array.isArray(tags)){
+            return res.status(400).json({
+                success: false,
+                message: "Tags must be a array"
+            })
+        }
+        
+        const note = await Note.findOneAndUpdate(
+            {
+                _id: id,
+                userId: req.user.userId,
+                isDeleted: false,
+            },
+            {
+                $set: {tags}
+            },
+            {
+                returnDocument: "after",
+                runValidators: true
+            }
+        )
+        if(!note){
+            return res.status(404).json({
+                success: false,
+                message: "Note not found"
+            })
+        }
+        return res.status(200).json({
+            success: true,
+            message: "Tags update successfully ",
+            note
+        })
+    }
+    catch(error){
+        console.error(`Tag update error:${error.message}`);
+
+        return res.status(500).json({
+            success: false,
+             message: "Unable to update tags"
+        })
+    }
+}
 module.exports = { 
     createNote,
     getAllNotes,
@@ -541,5 +593,6 @@ module.exports = {
     permanentDeleteNote,
     searchNotes,
     togglePinNote,
-    getPinnedNotes
+    getPinnedNotes,
+    updateNoteTags
 }
