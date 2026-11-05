@@ -1,5 +1,6 @@
 require("dotenv").config();
 
+const rateLimiter = require("./middleware/rateLimiter.js")
 const express = require("express")
 const connectDB = require("./config/db.js");
 
@@ -13,6 +14,8 @@ const noteRoutes = require("./routes/noteRoutes.js");
 // middleware
 app.use(express.json())
 app.use(cookieParser());
+
+app.use(rateLimiter)
 
 app.use("/api/auth",authRouters);
 app.use("/api/notes",noteRoutes);
