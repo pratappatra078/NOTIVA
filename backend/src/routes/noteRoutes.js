@@ -16,6 +16,7 @@ const {
     togglePinNote,
     getPinnedNotes,
     updateNoteTags,
+    getNotesByTag
 
 } = require("../controllers/noteController.js")
 
@@ -29,6 +30,7 @@ router.get("/trash",authMiddleware,getTrshNotes)
 router.get("/search",authMiddleware,searchNotes);
 router.get("/pinned",authMiddleware,getPinnedNotes);
 
+router.get("/tag/:tag",authMiddleware,getNotesByTag);
 router.get("/:id",authMiddleware,getNoteById);
 
 router.put("/:id",authMiddleware,updateNote);

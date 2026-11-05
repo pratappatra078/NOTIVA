@@ -582,6 +582,39 @@ const updateNoteTags = async(req,res) =>{
         })
     }
 }
+
+// get notes by tag
+const getNotesByTag = async(req,res) =>{
+    try{
+        const { tag } = req.params;
+
+        if(!tag || !tag.trim()){
+            return res.status(400).json({
+                success: false,
+                message: "Tag is required."
+            })
+        }
+        const notes = await Note.find({
+            userId : req.user.userId,
+            tags: tag.trim(),
+            isDeleted: false,
+        }).sort({updateAt: -1})
+
+        return res.status(200).json({
+            success: true,
+            message: "Notes fetch successfully ",
+            notes
+        })
+    }
+    catch(error){
+        console.error(`Get notes by tag error:`,error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: ("unable to fetch notes by tag"),
+        })
+    }
+}
 module.exports = { 
     createNote,
     getAllNotes,
@@ -594,5 +627,6 @@ module.exports = {
     searchNotes,
     togglePinNote,
     getPinnedNotes,
-    updateNoteTags
+    updateNoteTags,
+    getNotesByTag
 }
