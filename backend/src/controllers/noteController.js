@@ -756,6 +756,49 @@ const getNotesStats = async (req,res)=>{
         })
     }
 }
+
+// check duplicates 
+const duplicateNote = async(req,res) =>{
+    try{
+        const { id } = req.params;
+
+        const originalNote = await Note.findOne({
+            _id: id,
+            userId: req.user.userId,
+            isDeleted: false
+        });
+
+        if(!originalNote){
+            return res.status(404).json({
+                success: false,
+                message: "Note not found"
+            })
+        }
+        const note = await Note.create({
+            userId: req.user.userId,
+            title :`${originalNote.title} (copy)`,
+            content: originalNote.content,
+            color: originalNote.color,
+            tags: originalNote.tags,
+            isPinned: originalNote.isPinned,
+            isDeleted: false,
+            deletedAt: null
+        })
+        return res.status(200).json({
+            success: true,
+            message: "Note duplicate successfully",
+            note
+        })
+    }
+    catch(error){
+        console.error(`Duplicate note error ${error.message}`);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to duplicate note"
+        })
+    }
+}
 module.exports = { 
     createNote,
     getAllNotes,
@@ -772,5 +815,6 @@ module.exports = {
     getNotesByTag,
     bulkDeleteNotes,
     bulkRestoreNotes,
-    getNotesStats
+    getNotesStats,
+    duplicateNote
 }
