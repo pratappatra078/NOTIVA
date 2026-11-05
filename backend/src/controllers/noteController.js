@@ -615,6 +615,50 @@ const getNotesByTag = async(req,res) =>{
         })
     }
 }
+
+// delete multiple notes at once 
+const bulkDeleteNotes = async(req,res) =>{
+    try{
+        const { noteIds } = req.body;
+
+        if(!Array.isArray(noteIds) || noteIds.length === 0){
+            return res.status(400).json({
+                success: false,
+                message: "Note ids must be a non-empty array."
+            });
+        }
+
+        const result = await Note.updateMany(
+            {
+                // filter notes by ids,userid & is delete
+                _id: {$in:noteIds},
+                userId: req.user.userId,
+                isDeleted: false,
+            },
+            {
+                // set isDetelte,deleteAt
+                $set:{
+                    isDeleted: true,
+                    deletedAt: new Date()
+                }
+            }
+        )
+        return res.status(200).json({
+            success: true,
+            message: "Multiple notes deleted successfully",
+            deletedCount: result.modifiedCount
+        })
+
+    }
+    catch(error){
+        console.error("Bulk delete error",error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: `Unable to delte notes`
+        })
+    }
+}
 module.exports = { 
     createNote,
     getAllNotes,
@@ -628,5 +672,6 @@ module.exports = {
     togglePinNote,
     getPinnedNotes,
     updateNoteTags,
-    getNotesByTag
+    getNotesByTag,
+    bulkDeleteNotes
 }
