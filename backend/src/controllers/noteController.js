@@ -1,4 +1,5 @@
 const Note = require("../models/Note.js")
+const mongoose = require("mongoose");
 
 // create note 
 const createNote = async (req,res)=>{
@@ -699,6 +700,62 @@ const bulkRestoreNotes = async(req,res) =>{
         })
     }
 }
+
+// stats
+const getNotesStats = async (req,res)=>{
+    try{
+        const userId = req.user.userId;
+
+        const totalNotes = await Note.countDocuments({
+            userId,
+            isDeleted: false,
+        })
+
+        const totalPinned = await Note.countDocuments({
+            userId,
+            isDeleted: false,
+            isPinned: true
+        })
+
+        const totalTrashed = await Note.countDocuments({
+            user,
+            isDeleted: true
+        })
+        
+        // count unique tags accross active notes
+        const result = await Note.aggregate([
+            {
+                $match:{
+                    userId: new mongoose.Types.ObjectId(userId),
+                    isDeleted: false
+                }
+            },
+            { $unwind: "$tags" },
+            { $group: {_id: "$tags" } },
+            { $count: "totalTags"}
+        ]);
+        const totalTags = result[0]?.totalTags || 0 
+
+        return res.status(200).json({
+            success: true,
+            message: "Stats fetch successfully",
+            stat: {
+                totalNotes,
+                totalPinned,
+                totalTrashed,
+                totalTags
+            }
+        });
+    }
+    catch(error){
+        console.error(`Notes Stats error: ${error.message}`)
+
+        return res.status(500).json({
+            success: true,
+            message: "Unable to fetch notes statistics"
+        })
+    }
+}
 module.exports = { 
     createNote,
     getAllNotes,
@@ -714,5 +771,6 @@ module.exports = {
     updateNoteTags,
     getNotesByTag,
     bulkDeleteNotes,
-    bulkRestoreNotes
+    bulkRestoreNotes,
+    getNotesStats
 }
