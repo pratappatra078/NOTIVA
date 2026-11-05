@@ -799,6 +799,59 @@ const duplicateNote = async(req,res) =>{
         })
     }
 }
+
+// export note as a text file
+const exportNote = async(req,res) =>{
+    try{
+        const { id } = req.params;
+
+        const note = await Note.findOne({
+            _id: id,
+            userId: req.user.userId,
+            isDeleted: false
+        });
+
+        if(!note){
+            return res.status(404).json({
+                success: false,
+                message: "Note not found"
+            })
+        }
+
+        const noteContent = `
+        Title: ${note.title}
+        
+        Content: ${note.content}
+        
+        Tags: ${note.tags.join(", ")}
+
+        Created At: ${note.createdAt}
+
+        `;
+
+        // sanitize filename
+        const filename = note.title
+        .replace(/[<>:"/\\|?*]/g, "_")
+        .trim() || "note";
+
+        res.setHeader("Content-Type","text/plain; charset=utf-8");
+
+        res.setHeader(
+            "Content-Disposition",
+            `attachment; filename="${filename}.txt"`
+        );
+        return res.status(200).send(noteContent);
+    }
+    catch(error){
+        console.error(`Export note error`,error.message)
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to export note"
+        })
+    }
+}
+
 module.exports = { 
     createNote,
     getAllNotes,
@@ -816,5 +869,6 @@ module.exports = {
     bulkDeleteNotes,
     bulkRestoreNotes,
     getNotesStats,
-    duplicateNote
+    duplicateNote,
+    exportNote
 }
