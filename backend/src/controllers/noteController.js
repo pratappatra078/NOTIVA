@@ -659,6 +659,46 @@ const bulkDeleteNotes = async(req,res) =>{
         })
     }
 }
+
+// restore multiple notes at once
+const bulkRestoreNotes = async(req,res) =>{
+    try{
+        const { noteIds } = req.body;
+
+        if(!Array.isArray(noteIds) || noteIds.length === 0){
+            return res.status(400).json({
+                success: false,
+                message: `Notes id must be a non-empty array`
+            })
+        }
+        const result = await Note.updateMany(
+            {
+                _id: {$in:noteIds},
+                userId: req.user.userId,
+                isDeleted: true
+            },
+            {
+                $set:{
+                    isDeleted: false,
+                    deletedAt: null
+                }
+            }
+        )
+        return res.status(200).json({
+            success: true,
+            message: "MUltiple notes restore successfully",
+            restoreCount : result.modifiedCount
+        })
+    }
+    catch(error){
+        console.error(`Bulk restore error: ${error}`)
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to restore notes"
+        })
+    }
+}
 module.exports = { 
     createNote,
     getAllNotes,
@@ -673,5 +713,6 @@ module.exports = {
     getPinnedNotes,
     updateNoteTags,
     getNotesByTag,
-    bulkDeleteNotes
+    bulkDeleteNotes,
+    bulkRestoreNotes
 }

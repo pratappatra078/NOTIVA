@@ -17,7 +17,8 @@ const {
     getPinnedNotes,
     updateNoteTags,
     getNotesByTag,
-    bulkDeleteNotes
+    bulkDeleteNotes,
+    bulkRestoreNotes
 
 } = require("../controllers/noteController.js")
 
@@ -30,7 +31,8 @@ router.get("/",authMiddleware,getAllNotes);
 router.get("/trash",authMiddleware,getTrshNotes)
 router.get("/search",authMiddleware,searchNotes);
 router.get("/pinned",authMiddleware,getPinnedNotes);
-roouter.patch("/bulk-delete",authMiddleware,bulkDeleteNotes)
+router.patch("/bulk-delete",authMiddleware,bulkDeleteNotes)
+router.patch("/bulk-restore",authMiddleware,bulkRestoreNotes)
 
 router.get("/tag/:tag",authMiddleware,getNotesByTag);
 router.get("/:id",authMiddleware,getNoteById);
