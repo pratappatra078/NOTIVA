@@ -113,17 +113,11 @@ const getAllNotes = async (req,res)=>{
 
         // fetch note & count in parallel
         const [ notes,totalNotes] = await Promise.all([
-            Note.find({
-                userId: req.user.userId,
-                isDeleted: false,
-            })
-            .sort({ updatedAt: -1})
-            .skip(skip)
-            .limit(limit),
-            Note.countDocuments({
-                userId: req.user.userId,
-                isDeleted: false
-            })
+            Note.find(filter)
+                .select("title content tags color isPinned createdAt updatedAt")
+                .sort(sortOption)
+                .skip(skip)
+                .limit(limit)
         ]);
         const totalPages = Math.ceil(totalNotes/limit)
 
