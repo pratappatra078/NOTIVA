@@ -2,7 +2,7 @@ const Note = require("../models/Note.js")
 const mongoose = require("mongoose");
 
 // create note 
-const createNote = async (req,res)=>{
+const createNote = async (req,res,next)=>{
     try{
         const { title,content , color,tags } = req.body;
         const userId = req.user.userId;
@@ -32,15 +32,12 @@ const createNote = async (req,res)=>{
     catch(error){
         console.error(`Create note error: `,error.message);
 
-        return res.status(401).json({
-            success: false,
-            message: error.message
-        })
+        next(error);
     }
 }
 
 // get all notes
-const getAllNotes = async (req,res)=>{
+const getAllNotes = async (req,res,next)=>{
     // extrack  query parameter
     try{
         // get paginaion parameter
@@ -143,15 +140,12 @@ const getAllNotes = async (req,res)=>{
     catch(error){
         console.error(`Cannot get all notes :`,error.message);
 
-        return res.status(500).json({
-            success: false,
-            message: `unable to fetch notes`
-        })
+        next(error);
     }
 }
 
 // get single note
-const getNoteById = async(req,res) =>{
+const getNoteById = async(req,res,next) =>{
     try{
         const { id } = req.params;
 
@@ -177,15 +171,12 @@ const getNoteById = async(req,res) =>{
     catch(error){
         console.error(`Get notes error`,error.message);
 
-        return res.status(500).json({
-            success: false,
-            message: `Unable to fetch note`
-        })
+        next(error);
     }
 }
 
 // Update note
-const updateNote = async(req,res)=>{
+const updateNote = async(req,res,next)=>{
     try{
         const { id } =  req.params;
         const { title, content , color , tags } = req.body;
@@ -238,15 +229,12 @@ const updateNote = async(req,res)=>{
     catch(error){
         console.error(`Update note error `,error.message);
 
-        return res.status(500).json({
-            success: false,
-            message: "Unable to update note"
-        })
+        next(error);
     }
 }
 
 //soft delete note
-const deleteNote = async (req,res)=>{
+const deleteNote = async (req,res,next)=>{
     try{
         const {id} = req.params;
 
@@ -283,15 +271,12 @@ const deleteNote = async (req,res)=>{
     catch(error){
         console.error(`Delete note error:`,error.message);
 
-        return res.status(500).json({
-            success: false,
-            message: `Unable to delete note`
-        })
+        next(error);
     }
 }
 
 // get all trashed notes
-const getTrshNotes = async(req,res)=>{
+const getTrshNotes = async(req,res,next)=>{
     try{
         const notes = await Note.find({
             userId: req.user.userId,
@@ -308,15 +293,12 @@ const getTrshNotes = async(req,res)=>{
     catch(error){
         console.error(`Get trash error`,error.message);
 
-        return res.status(500).json({
-            success: false,
-            message: `Unable to fetch trash notes .`
-        })
+        next(error);
     }
 }
 
 // Restore note 
-const restoreNote = async (req,res)=>{
+const restoreNote = async (req,res,next)=>{
     try{
         const { id } = req.params;
 
@@ -355,15 +337,12 @@ const restoreNote = async (req,res)=>{
     catch(error){
         console.error(`Restore note error`,error.message);
 
-        return res.status(500).json({
-            success: false,
-            message: `Unable to restore`
-        })
+        next(error);
     }
 }
 
 // Permanet Delete note 
-const permanentDeleteNote = async (req,res) =>{
+const permanentDeleteNote = async (req,res,next) =>{
     try{
         const { id } = req.params;
 
@@ -390,15 +369,12 @@ const permanentDeleteNote = async (req,res) =>{
     catch(error){
         console.error(`Permanent delete error `,error.message);
 
-        return res.status(500).json({
-            success: false,
-            message: "Unable to permanently delete note"
-        })
+        next(error);
     }
 }
 
 // Search Notes
-const searchNotes = async (req,res)=>{
+const searchNotes = async (req,res,next)=>{
     try{
         const {q } = req.query;
 
@@ -441,15 +417,12 @@ const searchNotes = async (req,res)=>{
     catch(error){
         console.error(`Search note error`,error.message);
 
-        return res.status(500).json({
-            success: false,
-            message: "Unable to search notes"
-        })
+        next(error);
     }
 }
 
 // Toggle pin note
-const togglePinNote = async (req,res) =>{
+const togglePinNote = async (req,res,next) =>{
     try{
         const { id } = req.params;
 
@@ -493,15 +466,12 @@ const togglePinNote = async (req,res) =>{
     catch(error){
         console.error(`Toggle pin error `,error.message);
 
-        return res.status(500).json({
-            success: false,
-            message: "Unable to pin status"
-        })
+        next(error);
     }
 }
  
 // get pinned notes
-const getPinnedNotes = async(req,res) =>{
+const getPinnedNotes = async(req,res,next) =>{
     try{
         const notes = await Note.find({
             userId : req.user.userId,
@@ -519,15 +489,12 @@ const getPinnedNotes = async(req,res) =>{
     catch(error){
         console.error(`Get pinned notes error: error.message`);
 
-        return res.status(500).json({
-            success: false,
-            message: `Unable to fetch pinned notes`
-        })
+        next(error);
     }
 }
 
 // update tags 
-const updateNoteTags = async(req,res) =>{
+const updateNoteTags = async(req,res,next) =>{
     try{
         const { id } = req.params;
         const { tags } = req.body;
@@ -571,15 +538,12 @@ const updateNoteTags = async(req,res) =>{
     catch(error){
         console.error(`Tag update error:${error.message}`);
 
-        return res.status(500).json({
-            success: false,
-             message: "Unable to update tags"
-        })
+        next(error);
     }
 }
 
 // get notes by tag
-const getNotesByTag = async(req,res) =>{
+const getNotesByTag = async(req,res,next) =>{
     try{
         const { tag } = req.params;
 
@@ -604,15 +568,12 @@ const getNotesByTag = async(req,res) =>{
     catch(error){
         console.error(`Get notes by tag error:`,error.message);
 
-        return res.status(500).json({
-            success: false,
-            message: ("unable to fetch notes by tag"),
-        })
+        next(error);
     }
 }
 
 // delete multiple notes at once 
-const bulkDeleteNotes = async(req,res) =>{
+const bulkDeleteNotes = async(req,res,next) =>{
     try{
         const { noteIds } = req.body;
 
@@ -648,15 +609,12 @@ const bulkDeleteNotes = async(req,res) =>{
     catch(error){
         console.error("Bulk delete error",error.message);
 
-        return res.status(500).json({
-            success: false,
-            message: `Unable to delte notes`
-        })
+        next(error);
     }
 }
 
 // restore multiple notes at once
-const bulkRestoreNotes = async(req,res) =>{
+const bulkRestoreNotes = async(req,res,next) =>{
     try{
         const { noteIds } = req.body;
 
@@ -688,15 +646,13 @@ const bulkRestoreNotes = async(req,res) =>{
     catch(error){
         console.error(`Bulk restore error: ${error}`)
 
-        return res.status(500).json({
-            success: false,
-            message: "Unable to restore notes"
-        })
+        next(error);
+
     }
 }
 
 // stats
-const getNotesStats = async (req,res)=>{
+const getNotesStats = async (req,res,next)=>{
     try{
         const userId = req.user.userId;
 
@@ -744,15 +700,12 @@ const getNotesStats = async (req,res)=>{
     catch(error){
         console.error(`Notes Stats error: ${error.message}`)
 
-        return res.status(500).json({
-            success: true,
-            message: "Unable to fetch notes statistics"
-        })
+        next(error);
     }
 }
 
 // check duplicates 
-const duplicateNote = async(req,res) =>{
+const duplicateNote = async(req,res,next) =>{
     try{
         const { id } = req.params;
 
@@ -787,15 +740,12 @@ const duplicateNote = async(req,res) =>{
     catch(error){
         console.error(`Duplicate note error ${error.message}`);
 
-        return res.status(500).json({
-            success: false,
-            message: "Unable to duplicate note"
-        })
+        next(error);
     }
 }
 
 // export note as a text file
-const exportNote = async(req,res) =>{
+const exportNote = async(req,res,next) =>{
     try{
         const { id } = req.params;
 
@@ -839,10 +789,7 @@ const exportNote = async(req,res) =>{
     catch(error){
         console.error(`Export note error`,error.message)
 
-        return res.status(500).json({
-            success: false,
-            message: "Unable to export note"
-        })
+        next(error);
     }
 }
 

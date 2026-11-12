@@ -11,6 +11,8 @@ const cookieParser = require("cookie-parser");
 const authMiddleware = require("./middleware/authMiddleware.js");
 const noteRoutes = require("./routes/noteRoutes.js");
 
+const errorMiddleware = require("./middleware/errorMiddleware.js");
+
 // middleware
 app.use(express.json())
 app.use(cookieParser());
@@ -19,6 +21,9 @@ app.use(rateLimiter)
 
 app.use("/api/auth",authRouters);
 app.use("/api/notes",noteRoutes);
+
+// error handling middleware
+app.use(errorMiddleware);
 
 // health check
 app.get("/",(req,res)=>{
@@ -36,6 +41,13 @@ app.get("/api/protected",authMiddleware,(req,res)=>{
         user: req.user,
     })
 })
+
+// app.get("/test-error", (req, res, next) => {
+//     const error = new Error("Testing centralized error handling");
+//     error.statusCode = 500;
+
+//     next(error);
+// });
 
 // server start after database connection
 const startServer = async() =>{
