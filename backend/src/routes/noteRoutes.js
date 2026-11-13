@@ -28,6 +28,7 @@ const {
 // Import middleware
 const authMiddleware = require("../middleware/authMiddleware.js")
 const validateNote = require("../middleware/validateNote.js");
+const validateUpdateNote = require("../middleware/validateUpdateNote.js");
 
 // Protected routes
 router.post("/",authMiddleware,validateNote,createNote);
@@ -42,7 +43,7 @@ router.get("/stats",authMiddleware,getNotesStats);
 router.get("/tag/:tag",authMiddleware,getNotesByTag);
 router.get("/:id",authMiddleware,getNoteById);
 router.get("/api/notes/:id/duplicates",authMiddleware,duplicateNote);
-router.put("/:id",authMiddleware,updateNote);
+router.put("/:id",authMiddleware,validateUpdateNote,updateNote);
 router.delete("/:id",authMiddleware,deleteNote);
 router.patch("/:id/restore",authMiddleware,restoreNote);
 router.delete("/:id/permanent",authMiddleware,permanentDeleteNote);

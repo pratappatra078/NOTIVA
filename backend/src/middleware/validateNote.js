@@ -19,12 +19,13 @@ const validateNote = (req,res,next) =>{
 
     // 3.Validate HEX color
     if(
-        color !== undefined && (typeof color !== "string" || 
-            !/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(color))
-        )
-        {
-            return next(new ApiError(400,"Invalid HEX color."));
-        }
+    color !== undefined && (typeof color !== "string" || 
+        !/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(color))
+    )
+    {
+        return next(new ApiError(400,"Invalid HEX color."));
+    }
+    
     // 4. Validate tags
     if (
         tags !== undefined &&
