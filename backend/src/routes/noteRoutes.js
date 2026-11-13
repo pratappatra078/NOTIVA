@@ -27,9 +27,10 @@ const {
 
 // Import middleware
 const authMiddleware = require("../middleware/authMiddleware.js")
+const validateNote = require("../middleware/validateNote.js");
 
 // Protected routes
-router.post("/",authMiddleware,createNote);
+router.post("/",authMiddleware,validateNote,createNote);
 router.get("/",authMiddleware,getAllNotes);
 router.get("/trash",authMiddleware,getTrshNotes)
 router.get("/search",authMiddleware,searchNotes);
