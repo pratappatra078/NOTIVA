@@ -12,6 +12,8 @@ import {
 function NoteEditorPage() {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [tag,setTag] = useState("General");
+  const [pinned,setPinned] = useState(false);
 
   return (
     <div className="min-h-screen bg-[#09090b] px-5 py-8 text-white">
@@ -49,14 +51,37 @@ function NoteEditorPage() {
             className="mt-8 w-full border-b border-zinc-800 bg-transparent pb-5 text-3xl font-bold outline-none placeholder:text-zinc-600"
           />
 
-          <div className="mt-6 flex items-center gap-5 text-sm text-zinc-500">
-            <span className="flex items-center gap-2">
-              <Tag size={16} /> General
-            </span>
-            <span className="flex items-center gap-2">
-              <Pin size={16} /> Not pinned
-            </span>
-          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-5 text-sm">
+            {/* Tag Selector */}
+            <div className="flex items-center gap-2 text-zinc-400">
+                <Tag size={16} />
+                <select
+                value={tag}
+                onChange={(e) => setTag(e.target.value)}
+                className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 outline-none"
+                >
+                <option>General</option>
+                <option>Personal</option>
+                <option>Work</option>
+                <option>Learning</option>
+                <option>Projects</option>
+                </select>
+            </div>
+
+            {/* Pin Toggle */}
+            <button
+                type="button"
+                onClick={() => setPinned(!pinned)}
+                className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${
+                pinned
+                    ? "border-violet-500 text-violet-400"
+                    : "border-zinc-700 text-zinc-400"
+                }`}
+            >
+                <Pin size={16} />
+                {pinned ? "Pinned" : "Not pinned"}
+            </button>
+            </div>
 
           <textarea
             value={content}
