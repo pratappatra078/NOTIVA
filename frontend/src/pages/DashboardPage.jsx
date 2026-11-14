@@ -41,6 +41,13 @@ const notes = [
   },
 ];
 
+const filteredNotes = notes.filter((note) =>
+  `${note.title} ${note.content} ${note.tag}`
+    .toLowerCase()
+    .includes(search.toLowerCase())
+);
+
+
 function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [search,setSearch] = useState("");
@@ -126,17 +133,33 @@ function DashboardPage() {
           </div>
 
            {/* Workspace */}
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {notes
-                .filter((note) =>
-                `${note.title} ${note.content} ${note.tag}`
-                    .toLowerCase()
-                    .includes(search.toLowerCase())
-                )
-                .map((note) => (
-                <NoteCard key={note.id} {...note} />
+          
+            <div className="mt-8">
+            {filteredNotes.length > 0 ? (
+                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                {filteredNotes.map((note) => (
+                    <NoteCard key={note.id} {...note} />
                 ))}
+                </div>
+            ) : (
+                <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-800 text-center">
+                <Search size={35} className="text-zinc-600" />
+                <h3 className="mt-5 text-lg font-semibold">
+                    No notes found
+                </h3>
+                <p className="mt-2 text-sm text-zinc-500">
+                    Try searching with a different keyword.
+                </p>
+                <button
+                    onClick={() => setSearch("")}
+                    className="mt-5 rounded-lg bg-violet-600 px-5 py-2 text-sm font-semibold hover:bg-violet-500"
+                >
+                    Clear Search
+                </button>
+                </div>
+            )}
             </div>
+
 
         </section>
       </main>
