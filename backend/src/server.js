@@ -13,10 +13,12 @@ const noteRoutes = require("./routes/noteRoutes.js");
 
 const errorMiddleware = require("./middleware/errorMiddleware.js");
 const notFoundMiddleware = require("./middleware/notFoundMiddleware.js");
+const helmet = require("helmet");
 
 // Global middleware
 app.use(express.json())
 app.use(cookieParser());
+app.use(helmet());
 app.use(rateLimiter)
 
 // API routes
