@@ -3,6 +3,17 @@ const ApiError = require("../utils/ApiError.js")
 const validateUpdateNote = (req,res,next) =>{
     const {title,content , color , tags } = req.body;
 
+    // Reject unknown fields
+    const allowedFields = ["title", "content", "color", "tags"];
+
+    const invalidFields = Object.keys(req.body).filter(
+        field => !allowedFields.includes(field)
+    );
+
+    if (invalidFields.length > 0) {
+        return next(new ApiError(400, "Invalid update fields."));
+    }
+    
     // . validate title
     if(
         title !== undefined && (
