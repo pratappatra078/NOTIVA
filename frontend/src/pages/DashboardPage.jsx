@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { use, useState } from "react";
+import {  useState } from "react";
 import {
   NotebookPen,
   LayoutDashboard,
@@ -14,8 +14,36 @@ import {
 
 import NoteCard from "../components/common/NoteCard";
 
+const notes = [
+  {
+    id: 1,
+    title: "Learning React",
+    content: "Understanding components, props, state and hooks.",
+    tag: "Learning",
+    date: "Today",
+    pinned: true,
+  },
+  {
+    id: 2,
+    title: "Project Ideas",
+    content: "Build useful applications to improve development skills.",
+    tag: "Projects",
+    date: "Yesterday",
+    pinned: false,
+  },
+  {
+    id: 3,
+    title: "Daily Journal",
+    content: "Track daily progress and important thoughts.",
+    tag: "Personal",
+    date: "Today",
+    pinned: false,
+  },
+];
+
 function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [search,setSearch] = useState("");
   const navigate = useNavigate();
 
   return (
@@ -82,9 +110,11 @@ function DashboardPage() {
           <div className="hidden items-center gap-2 rounded-lg border border-zinc-800 px-4 py-2 sm:flex">
             <Search size={18} className="text-zinc-500" />
             <input
-              type="text"
-              placeholder="Search notes..."
-              className="w-40 bg-transparent text-sm outline-none"
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search notes..."
+            className="w-40 bg-transparent text-sm outline-none"
             />
           </div>
         </header>
@@ -97,28 +127,16 @@ function DashboardPage() {
 
            {/* Workspace */}
           <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        <NoteCard
-            title="Learning React"
-            content="Understanding components, props, state and hooks."
-            tag="Learning"
-            date="Today"
-            pinned={true}
-        />
-
-        <NoteCard
-            title="Project Ideas"
-            content="Build useful applications to improve development skills."
-            tag="Projects"
-            date="Yesterday"
-        />
-
-        <NoteCard
-            title="Daily Journal"
-            content="Track daily progress and important thoughts."
-            tag="Personal"
-            date="Today"
-        />
-        </div>
+            {notes
+                .filter((note) =>
+                `${note.title} ${note.content} ${note.tag}`
+                    .toLowerCase()
+                    .includes(search.toLowerCase())
+                )
+                .map((note) => (
+                <NoteCard key={note.id} {...note} />
+                ))}
+            </div>
 
         </section>
       </main>
