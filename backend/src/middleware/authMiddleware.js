@@ -1,4 +1,5 @@
-const jwt = require("jsonwebtoken")
+const jwt = require("jsonwebtoken");
+const logger = require("../utils/logger");
 
 // authentication middleware
 const authMiddleware = (req,res,next) =>{
@@ -27,7 +28,7 @@ const authMiddleware = (req,res,next) =>{
         next();
 
     }catch(error){
-        console.error(`Authentication failed:`,error.message);
+        logger.error(`Authentication failed:`,error.message);
 
         return res.status(401).json({
             success: false,

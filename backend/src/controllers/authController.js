@@ -2,6 +2,7 @@ const User = require("../models/User.js");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const ApiResponse = require("../utils/ApiResponse.js");
+const logger = require("../utils/logger.js");
 
 // Register User
 const registerUser = async (req, res) => {
@@ -72,7 +73,7 @@ const registerUser = async (req, res) => {
             );
         }
 
-        console.error("Registration error:", error);
+        logger.error("Registration error:", error);
 
         return res.status(500).json(
             new ApiResponse(500, "Internal server error.")
@@ -145,7 +146,7 @@ const loginUser = async (req, res) => {
         );
 
     } catch (error) {
-        console.error("Login error:", error);
+        logger.error("Login error:", error);
 
         return res.status(500).json(
             new ApiResponse(500, "Internal server error.")
@@ -168,7 +169,7 @@ const logoutUser = async (req, res) => {
         );
 
     } catch (error) {
-        console.error("Logout error:", error);
+        logger.error("Logout error:", error);
 
         return res.status(500).json(
             new ApiResponse(500, "Logout operation failed.")
@@ -200,7 +201,7 @@ const getCurrentUser = async (req, res) => {
         );
 
     } catch (error) {
-        console.error("Get current user error:", error);
+        logger.error("Get current user error:", error);
 
         return res.status(500).json(
             new ApiResponse(500, "Unable to fetch user information.")

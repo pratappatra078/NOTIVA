@@ -1,7 +1,5 @@
 const mongoose = require("mongoose")
 
-// here ?
-
 const noteSchema = new mongoose.Schema(
     {
         userId:{
