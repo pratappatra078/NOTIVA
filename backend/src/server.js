@@ -14,12 +14,18 @@ const noteRoutes = require("./routes/noteRoutes.js");
 const errorMiddleware = require("./middleware/errorMiddleware.js");
 const notFoundMiddleware = require("./middleware/notFoundMiddleware.js");
 const helmet = require("helmet");
+const cors = require("cors");
 
 // Global middleware
 app.use(express.json())
 app.use(cookieParser());
 app.use(helmet());
 app.use(rateLimiter)
+
+app.use(cors({
+    origin: "http://localhost:5173",
+    credentials: true
+}));
 
 // API routes
 app.use("/api/auth",authRouters);
