@@ -1,19 +1,20 @@
-const Note = require("../models/Note.js")
+const Note = require("../models/Note.js");
 const mongoose = require("mongoose");
-const ApiError = require("../utils/ApiError.js");
-const asyncHandler = require("../utils/asyncHandler.js")
 
-// create note 
-const createNote = asyncHandler(async (req,res)=>{
-    const { title,content , color,tags } = req.body;
+const ApiError = require("../utils/ApiError.js");
+const ApiResponse = require("../utils/ApiResponse.js");
+const asyncHandler = require("../utils/asyncHandler.js");
+
+
+// 1. Create Note
+const createNote = asyncHandler(async (req, res) => {
+    const { title, content, color, tags } = req.body;
     const userId = req.user.userId;
 
-    // check title validation
-    if(!title || typeof title !== "string" || !title.trim()){
-        throw new ApiError(400,"Title is required");
+    if (!title || typeof title !== "string" || !title.trim()) {
+        throw new ApiError(400, "Title is required.");
     }
 
-    // create note
     const note = await Note.create({
         userId,
         title: title.trim(),
@@ -22,64 +23,59 @@ const createNote = asyncHandler(async (req,res)=>{
         tags
     });
 
-    return res.status(201).json({
-        success: true,
-        message: `Note created successfully`,
-        note
-    });
+    return res.status(201).json(
+        new ApiResponse(201, "Note created successfully.", note)
+    );
 });
 
-// get all notes
-const getAllNotes = asyncHandler(async (req,res)=>{
-    // extrack  query parameter
-    // get paginaion parameter
-    let { 
+
+// 2. Get All Notes
+const getAllNotes = asyncHandler(async (req, res) => {
+    let {
         page = 1,
         limit = 10,
         sort = "updated",
         pinned,
         color,
-        tag,
+        tag
     } = req.query;
 
     page = Number(page);
     limit = Number(limit);
 
-    // validate pagination 
-    if(
-        !Number.isInteger(page) || page < 1 || 
+    // Validate pagination
+    if (
+        !Number.isInteger(page) || page < 1 ||
         !Number.isInteger(limit) || limit < 1 || limit > 100
-    ){
-        throw new ApiError(400,"Invalid pagination parameters");
+    ) {
+        throw new ApiError(400, "Invalid pagination parameters.");
     }
-    // validate sorting
-    const allowedSorts = ["latest","oldest","updated"]
+
+    // Validate sorting
+    const allowedSorts = ["latest", "oldest", "updated"];
 
     if (!allowedSorts.includes(sort)) {
-        throw new ApiError(400,"Invalid sort Operation");
+        throw new ApiError(400, "Invalid sort operation.");
     }
-    // build dynamic filter
+
+    // Build dynamic filter
     const filter = {
         userId: req.user.userId,
         isDeleted: false
-    }
+    };
 
     if (pinned !== undefined) {
         if (pinned !== "true" && pinned !== "false") {
-            throw new ApiError(400,"Invalid pinned value");
+            throw new ApiError(400, "Invalid pinned value.");
         }
 
         filter.isPinned = pinned === "true";
     }
-    if (color) {
-        filter.color = color;
-    }
 
-    if (tag) {
-        filter.tags = tag;
-    }
+    if (color) filter.color = color;
+    if (tag) filter.tags = tag;
 
-    // 5. Configure sorting
+    // Configure sorting
     let sortOption = { updatedAt: -1 };
 
     if (sort === "latest") {
@@ -88,11 +84,10 @@ const getAllNotes = asyncHandler(async (req,res)=>{
         sortOption = { createdAt: 1 };
     }
 
-    // calculate skip 
     const skip = (page - 1) * limit;
 
-    // fetch note & count in parallel
-    const [ notes,totalNotes] = await Promise.all([
+    // Fetch notes and count in parallel
+    const [notes, totalNotes] = await Promise.all([
         Note.find(filter)
             .select("title content tags color isPinned createdAt updatedAt")
             .sort(sortOption)
@@ -101,69 +96,70 @@ const getAllNotes = asyncHandler(async (req,res)=>{
 
         Note.countDocuments(filter)
     ]);
-    const totalPages = Math.ceil(totalNotes/limit)
 
-    return res.status(200).json({
-        success: true,
-        pagination:{
-            currentPage: page,
-            limit,
-            totalNotes,
-            totalPages,
-            hasNextPage: page< totalPages,
-            hasPrevPage: page>1
-        },
-        filters:{
-            sort,
-            pinned: pinned?? null,
-            color: color ?? null,
-            tag: tag ?? null
-        },
-        notes
-    });
+    const totalPages = Math.ceil(totalNotes / limit);
+
+    return res.status(200).json(
+        new ApiResponse(200, "Notes fetched successfully.", {
+            pagination: {
+                currentPage: page,
+                limit,
+                totalNotes,
+                totalPages,
+                hasNextPage: page < totalPages,
+                hasPrevPage: page > 1
+            },
+            filters: {
+                sort,
+                pinned: pinned ?? null,
+                color: color ?? null,
+                tag: tag ?? null
+            },
+            notes
+        })
+    );
 });
 
-// get single note
-const getNoteById = asyncHandler(async(req,res) =>{
+
+// 3. Get Single Note
+const getNoteById = asyncHandler(async (req, res) => {
     const { id } = req.params;
 
     const note = await Note.findOne({
         _id: id,
         userId: req.user.userId,
-        isDeleted: false,
-    })
+        isDeleted: false
+    });
 
-    if(!note){
-        throw new ApiError(404,"Note not found");
+    if (!note) {
+        throw new ApiError(404, "Note not found.");
     }
 
-    return res.status(200).json({
-        success: true,
-        message: `Note fetch successfully `,
-        note,
-    })
+    return res.status(200).json(
+        new ApiResponse(200, "Note fetched successfully.", note)
+    );
 });
 
-// Update note
-const updateNote = asyncHandler(async(req,res)=>{
-    const { id } =  req.params;
-    const { title, content , color , tags } = req.body;
 
-    // validate title if provided
-    if(title !== undefined && (typeof title !== "string" || title.trim() === "")){
-        throw new ApiError(400,"Title cannot be empty");
+// 4. Update Note
+const updateNote = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const { title, content, color, tags } = req.body;
+
+    if (
+        title !== undefined &&
+        (typeof title !== "string" || title.trim() === "")
+    ) {
+        throw new ApiError(400, "Title cannot be empty.");
     }
 
-    // 2. create update object 
-    const updates = {}
+    const updates = {};
 
-    // ensure not to update if the user doesn't give the data 
-    if(title !== undefined) updates.title = title.trim();
-    if(content !== undefined) updates.content = content;
-    if(color !== undefined ) updates.color = color;
-    if( tags !== undefined ) updates.tags = tags;
+    if (title !== undefined) updates.title = title.trim();
+    if (content !== undefined) updates.content = content;
+    if (color !== undefined) updates.color = color;
+    if (tags !== undefined) updates.tags = tags;
 
-    // find & update note 
     const note = await Note.findOneAndUpdate(
         {
             _id: id,
@@ -179,162 +175,158 @@ const updateNote = asyncHandler(async(req,res)=>{
         }
     );
 
-    if(!note){
-        throw new ApiError(404,"Note not found");
+    if (!note) {
+        throw new ApiError(404, "Note not found.");
     }
-    return res.status(200).json({
-        success: true,
-        message: "Note updated successfully",
-        note
-    })
+
+    return res.status(200).json(
+        new ApiResponse(200, "Note updated successfully.", note)
+    );
 });
 
-//soft delete note
-const deleteNote = asyncHandler(async (req,res)=>{
-    const {id} = req.params;
+
+// 5. Soft Delete Note
+const deleteNote = asyncHandler(async (req, res) => {
+    const { id } = req.params;
 
     const note = await Note.findOneAndUpdate(
         {
             _id: id,
             userId: req.user.userId,
             isDeleted: false
-        },{
-            $set: { 
-                isDeleted:true,
+        },
+        {
+            $set: {
+                isDeleted: true,
                 deletedAt: new Date()
-            } 
-        },
-        {
-            returnDocument: "after",
-            runValidators: true,
-        }
-
-    )
-    // if note is not exist
-    if(!note){
-        throw new ApiError(404,"Note not found");
-    }
-
-    return res.status(200).json({
-        success: true,
-        message: `Note has been moved to trashed.`
-    })
-});
-
-// get all trashed notes
-const getTrshNotes = asyncHandler(async(req,res)=>{
-    const notes = await Note.find({
-        userId: req.user.userId,
-        isDeleted: true,
-    }).sort({deletedAt: -1});
-
-    return res.status(200).json({
-        success: true,
-        message: "Trash notes fetch successfully",
-        totalNotes: notes.length,
-        notes,
-    })
-})
-
-// Restore note 
-const restoreNote = asyncHandler(async (req,res)=>{
-    const { id } = req.params;
-
-    // find note
-    const note =await Note.findOneAndUpdate(
-        {
-            _id:id,
-            userId: req.user.userId,
-            isDeleted: true
-        },
-        {
-            $set:{
-                isDeleted: false,
-                deletedAt: null
             }
-        },{
+        },
+        {
             returnDocument: "after",
             runValidators: true
         }
-    )
+    );
 
-    // validate note
-    if(!note){
-        throw new ApiError(404,"Trashed Note not found.");
+    if (!note) {
+        throw new ApiError(404, "Note not found.");
     }
 
-    return res.status(200).json({
-        success: true,
-        messsage: `Note restored successfully`,
-        note,
-    })
-})
+    return res.status(200).json(
+        new ApiResponse(200, "Note moved to trash successfully.")
+    );
+});
 
-// Permanet Delete note 
-const permanentDeleteNote = asyncHandler(async (req,res) =>{
+
+// 6. Get All Trashed Notes
+const getTrshNotes = asyncHandler(async (req, res) => {
+    const notes = await Note.find({
+        userId: req.user.userId,
+        isDeleted: true
+    }).sort({ deletedAt: -1 });
+
+    return res.status(200).json(
+        new ApiResponse(200, "Trash notes fetched successfully.", {
+            totalNotes: notes.length,
+            notes
+        })
+    );
+});
+
+
+// 7. Restore Note
+const restoreNote = asyncHandler(async (req, res) => {
     const { id } = req.params;
 
-    const note = await Note.findOneAndDelete(
+    const note = await Note.findOneAndUpdate(
         {
             _id: id,
             userId: req.user.userId,
             isDeleted: true
-        });
-
-        // check whether note exists or not
-        if(!note){
-            throw new ApiError(404,"Trashed note not found.");
+        },
+        {
+            $set: {
+                isDeleted: false,
+                deletedAt: null
+            }
+        },
+        {
+            returnDocument: "after",
+            runValidators: true
         }
+    );
 
-        return res.status(200).json({
-            success: true,
-            message: `Note permanently deleted`
-        })
-})
-
-// Search Notes
-const searchNotes = asyncHandler(async (req,res)=>{
-    const {q } = req.query;
-
-    // validate search query
-    if(!q || !q.trim()){
-        throw new ApiError(400,"Search Query is required.");
+    if (!note) {
+        throw new ApiError(404, "Trashed note not found.");
     }
-    
+
+    return res.status(200).json(
+        new ApiResponse(200, "Note restored successfully.", note)
+    );
+});
+
+
+// 8. Permanently Delete Note
+const permanentDeleteNote = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+
+    const note = await Note.findOneAndDelete({
+        _id: id,
+        userId: req.user.userId,
+        isDeleted: true
+    });
+
+    if (!note) {
+        throw new ApiError(404, "Trashed note not found.");
+    }
+
+    return res.status(200).json(
+        new ApiResponse(200, "Note permanently deleted.")
+    );
+});
+
+
+// 9. Search Notes
+const searchNotes = asyncHandler(async (req, res) => {
+    const { q } = req.query;
+
+    if (!q || !q.trim()) {
+        throw new ApiError(400, "Search query is required.");
+    }
+
     const searchTerm = q.trim();
 
-    // search notes
     const notes = await Note.find({
         userId: req.user.userId,
         isDeleted: false,
-        $or:[
+        $or: [
             {
-                title:{
+                title: {
                     $regex: searchTerm,
                     $options: "i"
                 }
-            },{
-                content:{
+            },
+            {
+                content: {
                     $regex: searchTerm,
                     $options: "i"
                 }
             }
         ]
-    }).sort({updatedAt: -1});
+    }).sort({ updatedAt: -1 });
 
-    return res.status(200).json({
-        success: true,
-        message: `Notes search successfully`,
-        totalNotes : notes.length,
-        notes
-    })
-})
+    return res.status(200).json(
+        new ApiResponse(200, "Notes search completed successfully.", {
+            totalNotes: notes.length,
+            notes
+        })
+    );
+});
 
-// Toggle pin note
-const togglePinNote = asyncHandler(async (req,res) =>{
+
+// 10. Toggle Pin Note
+const togglePinNote = asyncHandler(async (req, res) => {
     const { id } = req.params;
 
-    // Find user's active note
     const existingNote = await Note.findOne({
         _id: id,
         userId: req.user.userId,
@@ -342,208 +334,223 @@ const togglePinNote = asyncHandler(async (req,res) =>{
     });
 
     if (!existingNote) {
-        throw new ApiError(404,"Note not found.");
+        throw new ApiError(404, "Note not found.");
     }
 
-    const note = await Note.findOneAndUpdate(
-        {
-            _id:id,
-            userId: req.user.userId,
-            isDeleted: false,
-        },
-        {
-            $set:{
-                isPinned: !existingNote.isPinned
-            }
-        },{
-            returnDocument: "after",
-            runValidators: true
-        }
-    )
-    return res.status(200).json({
-            success: true,
-            message: note.isPinned
-            ?"Note pinned successfully"
-            :"Note unpinned successfully",
-            note
-        })
-});
- 
-// get pinned notes
-const getPinnedNotes = asyncHandler(async(req,res) =>{
-        const notes = await Note.find({
-            userId : req.user.userId,
-            isDeleted: false,
-            isPinned: true,
-        }).sort({updatedAt: -1});
-
-        return res.status(200).json({
-            success: true,
-            message: `pinned notes Fetch successfully.`,
-            totalNotes: notes.length,
-            notes,
-        })
-    })
-
-// update tags 
-const updateNoteTags = asyncHandler(async(req,res) =>{
-    const { id } = req.params;
-    const { tags } = req.body;
-
-    if(!Array.isArray(tags)){
-        throw new ApiError(400,"Tags must be a array.");
-    }
-    
     const note = await Note.findOneAndUpdate(
         {
             _id: id,
             userId: req.user.userId,
-            isDeleted: false,
+            isDeleted: false
         },
         {
-            $set: {tags}
+            $set: {
+                isPinned: !existingNote.isPinned
+            }
         },
         {
             returnDocument: "after",
             runValidators: true
         }
-    )
-    if(!note){
-        throw new ApiError(404,"Note not found.")
-    }
-    return res.status(200).json({
-        success: true,
-        message: "Tags update successfully ",
-        note
-    })
+    );
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            note.isPinned
+                ? "Note pinned successfully."
+                : "Note unpinned successfully.",
+            note
+        )
+    );
 });
 
-// get notes by tag
-const getNotesByTag = asyncHandler(async(req,res) =>{
+
+// 11. Get Pinned Notes
+const getPinnedNotes = asyncHandler(async (req, res) => {
+    const notes = await Note.find({
+        userId: req.user.userId,
+        isDeleted: false,
+        isPinned: true
+    }).sort({ updatedAt: -1 });
+
+    return res.status(200).json(
+        new ApiResponse(200, "Pinned notes fetched successfully.", {
+            totalNotes: notes.length,
+            notes
+        })
+    );
+});
+
+
+// 12. Update Note Tags
+const updateNoteTags = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const { tags } = req.body;
+
+    if (
+        !Array.isArray(tags) ||
+        !tags.every(tag => typeof tag === "string")
+    ) {
+        throw new ApiError(400, "Tags must be an array of strings.");
+    }
+
+    const note = await Note.findOneAndUpdate(
+        {
+            _id: id,
+            userId: req.user.userId,
+            isDeleted: false
+        },
+        {
+            $set: { tags }
+        },
+        {
+            returnDocument: "after",
+            runValidators: true
+        }
+    );
+
+    if (!note) {
+        throw new ApiError(404, "Note not found.");
+    }
+
+    return res.status(200).json(
+        new ApiResponse(200, "Note tags updated successfully.", note)
+    );
+});
+
+
+// 13. Get Notes By Tag
+const getNotesByTag = asyncHandler(async (req, res) => {
     const { tag } = req.params;
 
-    if(!tag || !tag.trim()){
-        throw new ApiError(400,"Tag is required.");
+    if (!tag || !tag.trim()) {
+        throw new ApiError(400, "Tag is required.");
     }
-    const notes = await Note.find({
-        userId : req.user.userId,
-        tags: tag.trim(),
-        isDeleted: false,
-    }).sort({updatedAt: -1})
 
-    return res.status(200).json({
-        success: true,
-        message: "Notes fetch successfully ",
-        notes
-    })
+    const notes = await Note.find({
+        userId: req.user.userId,
+        tags: tag.trim(),
+        isDeleted: false
+    }).sort({ updatedAt: -1 });
+
+    return res.status(200).json(
+        new ApiResponse(200, "Notes fetched successfully.", {
+            totalNotes: notes.length,
+            notes
+        })
+    );
 });
 
-// delete multiple notes at once 
-const bulkDeleteNotes = asyncHandler(async(req,res) =>{
+
+// 14. Bulk Delete Notes
+const bulkDeleteNotes = asyncHandler(async (req, res) => {
     const { noteIds } = req.body;
 
-    if(!Array.isArray(noteIds) || noteIds.length === 0){
-        throw new ApiError(400,"Note ids must be a non-empty array.");
+    if (!Array.isArray(noteIds) || noteIds.length === 0) {
+        throw new ApiError(400, "Note IDs must be a non-empty array.");
     }
 
     const result = await Note.updateMany(
         {
-            // filter notes by ids,userid & is delete
-            _id: {$in:noteIds},
+            _id: { $in: noteIds },
             userId: req.user.userId,
-            isDeleted: false,
+            isDeleted: false
         },
         {
-            // set isDetelte,deleteAt
-            $set:{
+            $set: {
                 isDeleted: true,
                 deletedAt: new Date()
             }
         }
-    )
-    return res.status(200).json({
-        success: true,
-        message: "Multiple notes deleted successfully",
-        deletedCount: result.modifiedCount
-    })
+    );
 
-})
+    return res.status(200).json(
+        new ApiResponse(200, "Multiple notes deleted successfully.", {
+            deletedCount: result.modifiedCount
+        })
+    );
+});
 
-// restore multiple notes at once
-const bulkRestoreNotes = asyncHandler(async(req,res) =>{
+
+// 15. Bulk Restore Notes
+const bulkRestoreNotes = asyncHandler(async (req, res) => {
     const { noteIds } = req.body;
 
-    if(!Array.isArray(noteIds) || noteIds.length === 0){
-        throw new ApiError(400,"Notes id must be a non-empty array");
+    if (!Array.isArray(noteIds) || noteIds.length === 0) {
+        throw new ApiError(400, "Note IDs must be a non-empty array.");
     }
+
     const result = await Note.updateMany(
         {
-            _id: {$in:noteIds},
+            _id: { $in: noteIds },
             userId: req.user.userId,
             isDeleted: true
         },
         {
-            $set:{
+            $set: {
                 isDeleted: false,
                 deletedAt: null
             }
         }
-    )
-    return res.status(200).json({
-        success: true,
-        message: "MUltiple notes restore successfully",
-        restoreCount : result.modifiedCount
-    })
-})
+    );
 
-// stats
-const getNotesStats = asyncHandler(async (req,res)=>{
+    return res.status(200).json(
+        new ApiResponse(200, "Multiple notes restored successfully.", {
+            restoreCount: result.modifiedCount
+        })
+    );
+});
+
+
+// 16. Get Notes Statistics
+const getNotesStats = asyncHandler(async (req, res) => {
     const userId = req.user.userId;
 
     const totalNotes = await Note.countDocuments({
         userId,
-        isDeleted: false,
-    })
+        isDeleted: false
+    });
 
     const totalPinned = await Note.countDocuments({
         userId,
         isDeleted: false,
         isPinned: true
-    })
+    });
 
     const totalTrashed = await Note.countDocuments({
         userId,
         isDeleted: true
-    })
-    
-    // count unique tags accross active notes
+    });
+
+    // Count unique tags across active notes
     const result = await Note.aggregate([
         {
-            $match:{
+            $match: {
                 userId: new mongoose.Types.ObjectId(userId),
                 isDeleted: false
             }
         },
         { $unwind: "$tags" },
-        { $group: {_id: "$tags" } },
-        { $count: "totalTags"}
+        { $group: { _id: "$tags" } },
+        { $count: "totalTags" }
     ]);
-    const totalTags = result[0]?.totalTags || 0 
 
-    return res.status(200).json({
-        success: true,
-        message: "Stats fetch successfully",
-        stat: {
+    const totalTags = result[0]?.totalTags || 0;
+
+    return res.status(200).json(
+        new ApiResponse(200, "Statistics fetched successfully.", {
             totalNotes,
             totalPinned,
             totalTrashed,
             totalTags
-        }
-    });
+        })
+    );
 });
 
-// check duplicates 
-const duplicateNote = asyncHandler(async(req,res) =>{
+
+// 17. Duplicate Note
+const duplicateNote = asyncHandler(async (req, res) => {
     const { id } = req.params;
 
     const originalNote = await Note.findOne({
@@ -552,28 +559,29 @@ const duplicateNote = asyncHandler(async(req,res) =>{
         isDeleted: false
     });
 
-    if(!originalNote){
-        throw new ApiError(404,"Note not found.");
+    if (!originalNote) {
+        throw new ApiError(404, "Note not found.");
     }
+
     const note = await Note.create({
         userId: req.user.userId,
-        title :`${originalNote.title} (copy)`,
+        title: `${originalNote.title} (copy)`,
         content: originalNote.content,
         color: originalNote.color,
         tags: originalNote.tags,
         isPinned: originalNote.isPinned,
         isDeleted: false,
         deletedAt: null
-    })
-    return res.status(200).json({
-        success: true,
-        message: "Note duplicate successfully",
-        note
-    })
+    });
+
+    return res.status(201).json(
+        new ApiResponse(201, "Note duplicated successfully.", note)
+    );
 });
 
-// export note as a text file
-const exportNote = asyncHandler(async(req,res) =>{
+
+// 18. Export Note as Text File
+const exportNote = asyncHandler(async (req, res) => {
     const { id } = req.params;
 
     const note = await Note.findOne({
@@ -582,42 +590,44 @@ const exportNote = asyncHandler(async(req,res) =>{
         isDeleted: false
     });
 
-    if(!note){
-        throw new ApiError(404,"Note not found.");
+    if (!note) {
+        throw new ApiError(404, "Note not found.");
     }
 
     const noteContent = `
-    Title: ${note.title}
-    
-    Content: ${note.content}
-    
-    Tags: ${note.tags.join(", ")}
+Title: ${note.title}
 
-    Created At: ${note.createdAt}
+Content: ${note.content}
 
-    `;
+Tags: ${note.tags.join(", ")}
 
-    // sanitize filename
+Created At: ${note.createdAt}
+`;
+
+    // Sanitize filename
     const filename = note.title
-    .replace(/[<>:"/\\|?*]/g, "_")
-    .trim() || "note";
+        .replace(/[<>:"/\\|?*]/g, "_")
+        .trim() || "note";
 
-    res.setHeader("Content-Type","text/plain; charset=utf-8");
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
 
     res.setHeader(
         "Content-Disposition",
         `attachment; filename="${filename}.txt"`
     );
-    return res.status(200).send(noteContent);
-})
 
-module.exports = { 
+    return res.status(200).send(noteContent);
+});
+
+
+// Export controllers
+module.exports = {
     createNote,
     getAllNotes,
     getNoteById,
     updateNote,
     deleteNote,
-    getTrshNotes ,
+    getTrshNotes,
     restoreNote,
     permanentDeleteNote,
     searchNotes,
@@ -630,4 +640,4 @@ module.exports = {
     getNotesStats,
     duplicateNote,
     exportNote
-}
+};
