@@ -1,5 +1,77 @@
+
+import { Link } from "react-router-dom";
+import { NotebookPen, ArrowLeft, Mail, Lock } from "lucide-react";
+
 function LoginPage() {
-  return <h1>Login Page</h1>;
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[#09090b] px-5 text-white">
+      <div className="w-full max-w-md">
+
+        <Link to="/" className="mb-10 flex items-center gap-2">
+          <NotebookPen className="text-violet-500" size={28} />
+          <span className="text-2xl font-bold">
+            NOTIVA<span className="text-violet-500">.</span>
+          </span>
+        </Link>
+
+        <div className="rounded-2xl border border-zinc-800 bg-[#111114] p-8">
+          <h1 className="text-3xl font-bold">Welcome back</h1>
+          <p className="mt-2 text-sm text-zinc-400">
+            Sign in to continue to your workspace.
+          </p>
+
+          <form className="mt-8 space-y-5">
+            <div>
+              <label className="mb-2 block text-sm text-zinc-300">
+                Email address
+              </label>
+              <div className="flex items-center gap-3 rounded-lg border border-zinc-700 px-4">
+                <Mail size={18} className="text-zinc-500" />
+                <input
+                  type="email"
+                  placeholder="you@example.com"
+                  className="w-full bg-transparent py-3 outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm text-zinc-300">
+                Password
+              </label>
+              <div className="flex items-center gap-3 rounded-lg border border-zinc-700 px-4">
+                <Lock size={18} className="text-zinc-500" />
+                <input
+                  type="password"
+                  placeholder="Enter your password"
+                  className="w-full bg-transparent py-3 outline-none"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full rounded-lg bg-violet-600 py-3 font-semibold transition hover:bg-violet-500"
+            >
+              Sign In
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-zinc-400">
+            Don't have an account?{" "}
+            <Link to="/register" className="text-violet-400 hover:text-violet-300">
+              Create account
+            </Link>
+          </p>
+        </div>
+
+        <Link to="/" className="mt-6 flex items-center justify-center gap-2 text-sm text-zinc-500 hover:text-white">
+          <ArrowLeft size={16} />
+          Back to home
+        </Link>
+      </div>
+    </div>
+  );
 }
 
 export default LoginPage;
