@@ -56,7 +56,9 @@ function DashboardPage() {
         </nav>
 
         <div className="absolute bottom-6 left-6 right-6">
-          <button className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-zinc-400 hover:bg-zinc-800">
+          <button 
+          onClick={()=> navigate("/settings")}
+          className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-zinc-400 hover:bg-zinc-800">
             <Settings size={19} /> Settings
           </button>
         </div>

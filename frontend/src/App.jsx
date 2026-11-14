@@ -7,6 +7,8 @@ import DashboardPage from "./pages/DashboardPage";
 import NoteEditorPage from "./pages/NoteEditorPage";
 import TrashPage from "./pages/TrashPage";
 import PinnedPage from "./pages/PinnedPage";
+import SettingsPage from "./pages/SettingsPage";
+
 
 function App() {
   return (
@@ -18,6 +20,7 @@ function App() {
       <Route path="/notes/new" element={<NoteEditorPage/>}/>
       <Route path="/trash" element={<TrashPage/>} />
       <Route path="/pinned" element={<PinnedPage/>}/>
+      <Route path="/settings" element={<SettingsPage/>}/>
     </Routes>
   );
 }
