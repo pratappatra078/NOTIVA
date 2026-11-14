@@ -92,7 +92,8 @@ const getAllNotes = asyncHandler(async (req, res) => {
             .select("title content tags color isPinned createdAt updatedAt")
             .sort(sortOption)
             .skip(skip)
-            .limit(limit),
+            .limit(limit)
+            .lean(),
 
         Note.countDocuments(filter)
     ]);
@@ -129,7 +130,7 @@ const getNoteById = asyncHandler(async (req, res) => {
         _id: id,
         userId: req.user.userId,
         isDeleted: false
-    });
+    }).lean();
 
     if (!note) {
         throw new ApiError(404, "Note not found.");
@@ -222,7 +223,9 @@ const getTrshNotes = asyncHandler(async (req, res) => {
     const notes = await Note.find({
         userId: req.user.userId,
         isDeleted: true
-    }).sort({ deletedAt: -1 });
+    }).select("title content tags color isPinned deletedAt createdAt updatedAt")
+    .sort({ deletedAt: -1 })
+    .lean();
 
     return res.status(200).json(
         new ApiResponse(200, "Trash notes fetched successfully.", {
@@ -231,7 +234,6 @@ const getTrshNotes = asyncHandler(async (req, res) => {
         })
     );
 });
-
 
 // 7. Restore Note
 const restoreNote = asyncHandler(async (req, res) => {
@@ -312,7 +314,9 @@ const searchNotes = asyncHandler(async (req, res) => {
                 }
             }
         ]
-    }).sort({ updatedAt: -1 });
+    }).select("title content tags color isPinned createdAt updatedAt")
+    .sort({ updatedAt: -1 })
+    .lean()
 
     return res.status(200).json(
         new ApiResponse(200, "Notes search completed successfully.", {
@@ -372,7 +376,10 @@ const getPinnedNotes = asyncHandler(async (req, res) => {
         userId: req.user.userId,
         isDeleted: false,
         isPinned: true
-    }).sort({ updatedAt: -1 });
+    })
+    .select("title content tags color isPinned createdAt updatedAt")
+    .sort({ updatedAt: -1 })
+    .lean()
 
     return res.status(200).json(
         new ApiResponse(200, "Pinned notes fetched successfully.", {
@@ -432,7 +439,9 @@ const getNotesByTag = asyncHandler(async (req, res) => {
         userId: req.user.userId,
         tags: tag.trim(),
         isDeleted: false
-    }).sort({ updatedAt: -1 });
+    }).select("title content tags color isPinned createdAt updatedAt")
+    .sort({ updatedAt: -1 })
+    .lean();
 
     return res.status(200).json(
         new ApiResponse(200, "Notes fetched successfully.", {
