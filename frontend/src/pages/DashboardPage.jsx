@@ -1,5 +1,6 @@
+
 import { useNavigate } from "react-router-dom";
-import {  useState } from "react";
+import { useState } from "react";
 import {
   NotebookPen,
   LayoutDashboard,
@@ -14,6 +15,7 @@ import {
 
 import NoteCard from "../components/common/NoteCard";
 
+// Sample notes
 const notes = [
   {
     id: 1,
@@ -41,23 +43,42 @@ const notes = [
   },
 ];
 
-const filteredNotes = notes.filter((note) =>
-  `${note.title} ${note.content} ${note.tag}`
-    .toLowerCase()
-    .includes(search.toLowerCase())
-);
-
-
 function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [search,setSearch] = useState("");
+  const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState("newest");
+
   const navigate = useNavigate();
+
+  // Search notes
+  const filteredNotes = notes.filter((note) =>
+    `${note.title} ${note.content} ${note.tag}`
+      .toLowerCase()
+      .includes(search.toLowerCase())
+  );
+
+  // Sort notes
+  const sortedNotes = [...filteredNotes].sort((a, b) => {
+    switch (sortBy) {
+      case "oldest":
+        return a.id - b.id;
+      case "az":
+        return a.title.localeCompare(b.title);
+      case "za":
+        return b.title.localeCompare(a.title);
+      default:
+        return b.id - a.id;
+    }
+  });
 
   return (
     <div className="flex min-h-screen bg-[#09090b] text-white">
-
       {/* Sidebar */}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-zinc-800 bg-[#111114] p-6 transition-transform md:static md:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-zinc-800 bg-[#111114] p-6 transition-transform md:static md:translate-x-0 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <NotebookPen className="text-violet-500" size={25} />
@@ -65,14 +86,19 @@ function DashboardPage() {
               NOTIVA<span className="text-violet-500">.</span>
             </span>
           </div>
-          <button onClick={() => setSidebarOpen(false)} className="md:hidden">
+
+          <button
+            onClick={() => setSidebarOpen(false)}
+            className="md:hidden"
+          >
             <X />
           </button>
         </div>
 
-        <button 
-        onClick={()=> navigate("/notes/new")}
-        className="mt-10 flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 py-3 font-semibold hover:bg-violet-500">
+        <button
+          onClick={() => navigate("/notes/new")}
+          className="mt-10 flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 py-3 font-semibold hover:bg-violet-500"
+        >
           <Plus size={18} /> New Note
         </button>
 
@@ -80,20 +106,27 @@ function DashboardPage() {
           <button className="flex w-full items-center gap-3 rounded-lg bg-violet-500/10 px-4 py-3 text-violet-400">
             <LayoutDashboard size={19} /> All Notes
           </button>
-          <button 
-          onClick={()=> navigate("/pinned")}
-          className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-zinc-400 hover:bg-zinc-800">
+
+          <button
+            onClick={() => navigate("/pinned")}
+            className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-zinc-400 hover:bg-zinc-800"
+          >
             <Pin size={19} /> Pinned
           </button>
-          <button className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-zinc-400 hover:bg-zinc-800">
+
+          <button
+            onClick={() => navigate("/trash")}
+            className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-zinc-400 hover:bg-zinc-800"
+          >
             <Trash2 size={19} /> Trash
           </button>
         </nav>
 
         <div className="absolute bottom-6 left-6 right-6">
-          <button 
-          onClick={()=> navigate("/settings")}
-          className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-zinc-400 hover:bg-zinc-800">
+          <button
+            onClick={() => navigate("/settings")}
+            className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-zinc-400 hover:bg-zinc-800"
+          >
             <Settings size={19} /> Settings
           </button>
         </div>
@@ -103,9 +136,13 @@ function DashboardPage() {
       <main className="min-w-0 flex-1 p-6 md:p-10">
         <header className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <button onClick={() => setSidebarOpen(true)} className="md:hidden">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="md:hidden"
+            >
               <Menu />
             </button>
+
             <div>
               <h1 className="text-2xl font-bold">My Workspace</h1>
               <p className="mt-1 text-sm text-zinc-500">
@@ -117,50 +154,66 @@ function DashboardPage() {
           <div className="hidden items-center gap-2 rounded-lg border border-zinc-800 px-4 py-2 sm:flex">
             <Search size={18} className="text-zinc-500" />
             <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search notes..."
-            className="w-40 bg-transparent text-sm outline-none"
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search notes..."
+              className="w-40 bg-transparent text-sm outline-none"
             />
           </div>
         </header>
 
+        {/* Notes Section */}
         <section className="mt-12">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold">All Notes</h2>
-            <span className="text-sm text-zinc-500">0 notes</span>
+
+            <span className="text-sm text-zinc-500">
+              {filteredNotes.length} notes
+            </span>
           </div>
 
-           {/* Workspace */}
-          
-            <div className="mt-8">
-            {filteredNotes.length > 0 ? (
-                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {filteredNotes.map((note) => (
-                    <NoteCard key={note.id} {...note} />
+          {/* Sorting */}
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="mt-5 rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-zinc-300"
+          >
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="az">Title: A–Z</option>
+            <option value="za">Title: Z–A</option>
+          </select>
+
+          {/* Workspace */}
+          <div className="mt-8">
+            {sortedNotes.length > 0 ? (
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                {sortedNotes.map((note) => (
+                  <NoteCard key={note.id} {...note} />
                 ))}
-                </div>
+              </div>
             ) : (
-                <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-800 text-center">
+              <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-800 text-center">
                 <Search size={35} className="text-zinc-600" />
+
                 <h3 className="mt-5 text-lg font-semibold">
-                    No notes found
+                  No notes found
                 </h3>
+
                 <p className="mt-2 text-sm text-zinc-500">
-                    Try searching with a different keyword.
+                  Try searching with a different keyword.
                 </p>
+
                 <button
-                    onClick={() => setSearch("")}
-                    className="mt-5 rounded-lg bg-violet-600 px-5 py-2 text-sm font-semibold hover:bg-violet-500"
+                  onClick={() => setSearch("")}
+                  className="mt-5 rounded-lg bg-violet-600 px-5 py-2 text-sm font-semibold hover:bg-violet-500"
                 >
-                    Clear Search
+                  Clear Search
                 </button>
-                </div>
+              </div>
             )}
-            </div>
-
-
+          </div>
         </section>
       </main>
     </div>
