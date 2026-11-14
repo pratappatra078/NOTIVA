@@ -45,7 +45,9 @@ function DashboardPage() {
           <button className="flex w-full items-center gap-3 rounded-lg bg-violet-500/10 px-4 py-3 text-violet-400">
             <LayoutDashboard size={19} /> All Notes
           </button>
-          <button className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-zinc-400 hover:bg-zinc-800">
+          <button 
+          onClick={()=> navigate("/pinned")}
+          className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-zinc-400 hover:bg-zinc-800">
             <Pin size={19} /> Pinned
           </button>
           <button className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-zinc-400 hover:bg-zinc-800">
