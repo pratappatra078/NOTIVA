@@ -1,5 +1,5 @@
-
-import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { use, useState } from "react";
 import {
   NotebookPen,
   LayoutDashboard,
@@ -11,10 +11,12 @@ import {
   Menu,
   X,
 } from "lucide-react";
+
 import NoteCard from "../components/common/NoteCard";
 
 function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <div className="flex min-h-screen bg-[#09090b] text-white">
@@ -33,7 +35,9 @@ function DashboardPage() {
           </button>
         </div>
 
-        <button className="mt-10 flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 py-3 font-semibold hover:bg-violet-500">
+        <button 
+        onClick={()=> navigate("/notes/new")}
+        className="mt-10 flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 py-3 font-semibold hover:bg-violet-500">
           <Plus size={18} /> New Note
         </button>
 
