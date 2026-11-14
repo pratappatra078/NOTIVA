@@ -196,7 +196,7 @@ const getCurrentUser = async(req,res)=>{
         const user = await User.findById(req.user.userId);
 
         if(!user){
-            return res.status(404).json({
+            return res.status(401).json({
                 success: false,
                 message: `User not found`
             });

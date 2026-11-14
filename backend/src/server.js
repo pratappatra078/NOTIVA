@@ -12,18 +12,17 @@ const authMiddleware = require("./middleware/authMiddleware.js");
 const noteRoutes = require("./routes/noteRoutes.js");
 
 const errorMiddleware = require("./middleware/errorMiddleware.js");
+const notFoundMiddleware = require("./middleware/notFoundMiddleware.js");
 
-// middleware
+// Global middleware
 app.use(express.json())
 app.use(cookieParser());
-
 app.use(rateLimiter)
 
+// API routes
 app.use("/api/auth",authRouters);
 app.use("/api/notes",noteRoutes);
 
-// error handling middleware
-app.use(errorMiddleware);
 
 // health check
 app.get("/",(req,res)=>{
@@ -49,6 +48,12 @@ app.get("/api/protected",authMiddleware,(req,res)=>{
 //     next(error);
 // });
 
+// Not found middleware
+app.use(notFoundMiddleware);
+
+// Global error handler (must be last)
+app.use(errorMiddleware);
+
 // server start after database connection
 const startServer = async() =>{
     try{
@@ -65,4 +70,4 @@ const startServer = async() =>{
     }
 }
 
-startServer(1);
+startServer();
