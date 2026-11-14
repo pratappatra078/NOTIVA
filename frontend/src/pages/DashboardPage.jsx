@@ -11,6 +11,7 @@ import {
   Menu,
   X,
 } from "lucide-react";
+import NoteCard from "../components/common/NoteCard";
 
 function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -86,18 +87,31 @@ function DashboardPage() {
             <span className="text-sm text-zinc-500">0 notes</span>
           </div>
 
-          <div className="mt-8 flex min-h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-800 text-center">
-            <div className="rounded-2xl bg-violet-500/10 p-5 text-violet-400">
-              <NotebookPen size={32} />
-            </div>
-            <h3 className="mt-5 text-lg font-semibold">Your workspace is empty</h3>
-            <p className="mt-2 text-sm text-zinc-500">
-              Create your first note and capture your ideas.
-            </p>
-            <button className="mt-6 flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-3 font-semibold hover:bg-violet-500">
-              <Plus size={18} /> Create First Note
-            </button>
-          </div>
+           {/* Workspace */}
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <NoteCard
+            title="Learning React"
+            content="Understanding components, props, state and hooks."
+            tag="Learning"
+            date="Today"
+            pinned={true}
+        />
+
+        <NoteCard
+            title="Project Ideas"
+            content="Build useful applications to improve development skills."
+            tag="Projects"
+            date="Yesterday"
+        />
+
+        <NoteCard
+            title="Daily Journal"
+            content="Track daily progress and important thoughts."
+            tag="Personal"
+            date="Today"
+        />
+        </div>
+
         </section>
       </main>
     </div>
