@@ -1,5 +1,7 @@
 const mongoose = require("mongoose")
 
+// here ?
+
 const noteSchema = new mongoose.Schema(
     {
         userId:{
@@ -42,8 +44,26 @@ const noteSchema = new mongoose.Schema(
         timestamps: true
     }
 )
-// compound index
-noteSchema.index({ userId: 1,updatedAt: -1 });
+
+// Fetch active notes for a user, newest first
+noteSchema.index({
+    userId: 1,
+    isDeleted: 1,
+    updatedAt: -1
+});
+
+// Fetch pinned notes
+noteSchema.index({
+    userId: 1,
+    isPinned: 1,
+    isDeleted: 1
+});
+
+// Search notes by tags
+noteSchema.index({
+    userId: 1,
+    tags: 1
+});
 
 // create model 
 const Note = mongoose.model("Note",noteSchema);
