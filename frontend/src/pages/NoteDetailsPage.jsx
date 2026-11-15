@@ -1,6 +1,6 @@
-
+import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, NotebookPen, Pin, Tag ,Pencil} from "lucide-react";
+import { ArrowLeft, NotebookPen, Pin, Tag ,Pencil,Trash2, X} from "lucide-react";
 
 const sampleNotes = [
   {
@@ -33,6 +33,7 @@ function NoteDetailsPage() {
   const { id } = useParams();
   const note = sampleNotes.find((item) => item.id === Number(id));
   const navigate = useNavigate();
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   if (!note) {
     return (
@@ -74,11 +75,57 @@ function NoteDetailsPage() {
             Edit Note
             </button>
 
+            <button
+            onClick={() => setShowDeleteModal(true)}
+            className="mt-4 flex items-center gap-2 rounded-lg border border-red-500/30 px-5 py-2.5 text-sm text-red-400 hover:bg-red-500/10"
+            >
+            <Trash2 size={16} />
+            Delete Note
+            </button>
+
           <div className="mt-8 whitespace-pre-wrap text-base leading-8 text-zinc-300">
             {note.content}
           </div>
         </article>
       </div>
+      {showDeleteModal && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-5">
+    <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-[#18181b] p-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-bold">Delete Note?</h2>
+
+        <button onClick={() => setShowDeleteModal(false)}>
+          <X className="text-zinc-400" />
+        </button>
+      </div>
+
+      <p className="mt-4 text-sm text-zinc-400">
+        Are you sure you want to delete this note?
+        This action will move it to Trash.
+      </p>
+
+      <div className="mt-7 flex justify-end gap-3">
+        <button
+          onClick={() => setShowDeleteModal(false)}
+          className="rounded-lg border border-zinc-700 px-4 py-2 text-sm"
+        >
+          Cancel
+        </button>
+
+        <button
+          onClick={() => {
+            alert("Delete UI working! Backend integration comes later.");
+            setShowDeleteModal(false);
+            navigate("/dashboard");
+          }}
+          className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold hover:bg-red-500"
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+)}
     </div>
   );
 }
