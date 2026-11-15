@@ -1,6 +1,6 @@
 
-import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, NotebookPen, Pin, Tag } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, NotebookPen, Pin, Tag ,Pencil} from "lucide-react";
 
 const sampleNotes = [
   {
@@ -32,6 +32,7 @@ const sampleNotes = [
 function NoteDetailsPage() {
   const { id } = useParams();
   const note = sampleNotes.find((item) => item.id === Number(id));
+  const navigate = useNavigate();
 
   if (!note) {
     return (
@@ -64,6 +65,14 @@ function NoteDetailsPage() {
           </div>
 
           <h1 className="mt-7 text-4xl font-bold">{note.title}</h1>
+
+          <button
+            onClick={() => navigate(`/notes/${note.id}/edit`)}
+            className="mt-6 flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-semibold hover:bg-violet-500"
+            >
+            <Pencil size={16} />
+            Edit Note
+            </button>
 
           <div className="mt-8 whitespace-pre-wrap text-base leading-8 text-zinc-300">
             {note.content}
