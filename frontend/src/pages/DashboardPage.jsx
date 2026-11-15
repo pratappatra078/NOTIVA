@@ -48,6 +48,7 @@ function DashboardPage() {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("newest");
   const [filterTag, setFilterTag] = useState("All");
+  const [showPinned, setShowPinned] = useState(false);
 
   const navigate = useNavigate();
 
@@ -59,8 +60,9 @@ function DashboardPage() {
 
   const matchesTag =
     filterTag === "All" || note.tag === filterTag;
+  const matchesPinned = !showPinned || note.pinned;
 
-  return matchesSearch && matchesTag;
+  return matchesSearch && matchesTag && matchesPinned;
 });
 
   // Sort notes
@@ -178,6 +180,19 @@ function DashboardPage() {
               {filteredNotes.length} notes
             </span>
           </div>
+
+          <button
+            onClick={() => setShowPinned(!showPinned)}
+            className={`mt-5 rounded-lg border px-4 py-2 text-sm ${
+              showPinned
+                ? "border-violet-500 bg-violet-500/10 text-violet-400"
+                : "border-zinc-700 text-zinc-400"
+            }`}
+          >
+            <Pin size={15} className="mr-2 inline" />
+            {showPinned ? "Showing Pinned" : "Pinned Only"}
+          </button>
+
           <select
             value={filterTag}
             onChange={(e) => setFilterTag(e.target.value)}
