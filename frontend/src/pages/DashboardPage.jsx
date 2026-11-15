@@ -47,15 +47,21 @@ function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("newest");
+  const [filterTag, setFilterTag] = useState("All");
 
   const navigate = useNavigate();
 
   // Search notes
-  const filteredNotes = notes.filter((note) =>
-    `${note.title} ${note.content} ${note.tag}`
-      .toLowerCase()
-      .includes(search.toLowerCase())
-  );
+  const filteredNotes = notes.filter((note) => {
+  const matchesSearch = `${note.title} ${note.content} ${note.tag}`
+    .toLowerCase()
+    .includes(search.toLowerCase());
+
+  const matchesTag =
+    filterTag === "All" || note.tag === filterTag;
+
+  return matchesSearch && matchesTag;
+});
 
   // Sort notes
   const sortedNotes = [...filteredNotes].sort((a, b) => {
@@ -172,6 +178,17 @@ function DashboardPage() {
               {filteredNotes.length} notes
             </span>
           </div>
+          <select
+            value={filterTag}
+            onChange={(e) => setFilterTag(e.target.value)}
+            className="mr-3 mt-5 rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-zinc-300"
+          >
+            <option value="All">All Categories</option>
+            <option value="Personal">Personal</option>
+            <option value="Work">Work</option>
+            <option value="Learning">Learning</option>
+            <option value="Projects">Projects</option>
+          </select>
 
           {/* Sorting */}
           <select
