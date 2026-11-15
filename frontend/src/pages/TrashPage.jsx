@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link,useNavigate } from "react-router-dom";
 import {
   NotebookPen,
   ArrowLeft,
@@ -22,6 +22,8 @@ function TrashPage() {
       date: "Deleted 2 days ago",
     },
   ];
+
+  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-[#09090b] px-6 py-8 text-white">
@@ -77,10 +79,16 @@ function TrashPage() {
                 </div>
 
                 <div className="flex gap-3">
-                  <button className="flex items-center gap-2 rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-800">
-                    <RotateCcw size={16} />
-                    Restore
-                  </button>
+                  <button
+                  onClick={() => {
+                    alert("Restore UI working! Backend integration comes later.");
+                    navigate("/dashboard");
+                  }}
+                  className="flex items-center gap-2 rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-800"
+                >
+                  <RotateCcw size={16} />
+                  Restore
+                </button>
 
                   <button className="flex items-center gap-2 rounded-lg border border-red-500/30 px-3 py-2 text-sm text-red-400 hover:bg-red-500/10">
                     <Trash size={16} />
