@@ -54,9 +54,6 @@ function DashboardPage() {
 
   const { user , loading} = useAuth();
 
-  console.log("Current user : ",user);
-  console.log("Auth Loading: ",loading);
-
   const navigate = useNavigate();
 
   // Search notes
