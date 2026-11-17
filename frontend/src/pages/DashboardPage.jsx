@@ -15,6 +15,8 @@ import {
 
 import NoteCard from "../components/common/NoteCard";
 
+import { useAuth } from "../context/AuthContex.jsx";  
+
 // Sample notes
 const notes = [
   {
@@ -49,6 +51,11 @@ function DashboardPage() {
   const [sortBy, setSortBy] = useState("newest");
   const [filterTag, setFilterTag] = useState("All");
   const [showPinned, setShowPinned] = useState(false);
+
+  const { user , loading} = useAuth();
+
+  console.log("Current user : ",user);
+  console.log("Auth Loading: ",loading);
 
   const navigate = useNavigate();
 

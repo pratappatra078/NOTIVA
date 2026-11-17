@@ -34,7 +34,6 @@ const handleRegister = async (e) => {
   }
 };
 
-
   const navigate = useNavigate();
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#09090b] px-5 py-10 text-white">
