@@ -23,6 +23,7 @@ function NoteEditorPage() {
   yellow: "bg-yellow-950/40",
   red: "bg-red-950/40",
 };
+  const [showPreview, setShowPreview] = useState(false);
 
   return (
     <div className={`min-h-screen ${colorClasses[noteColor]} px-5 py-8 text-white transition-colors duration-300`}>
@@ -49,6 +50,13 @@ function NoteEditorPage() {
             <button className="flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-2.5 font-semibold hover:bg-violet-500">
               <Save size={17} />
               Save Note
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowPreview(true)}
+              className="rounded-lg border border-zinc-700 px-4 py-2.5 text-sm text-zinc-300 hover:bg-zinc-800"
+            >
+              Preview
             </button>
           </div>
 
@@ -134,6 +142,34 @@ function NoteEditorPage() {
           </div>
         </div>
       </div>
+      {showPreview && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div className="w-full max-w-2xl rounded-xl border border-zinc-700 bg-[#18181b] p-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold">Note Preview</h2>
+
+              <button
+                onClick={() => setShowPreview(false)}
+                className="text-zinc-400 hover:text-white"
+              >
+                Close
+              </button>
+            </div>
+
+            <h3 className="mt-6 text-2xl font-bold">
+              {title || "Untitled Note"}
+            </h3>
+
+            <p className="mt-4 whitespace-pre-wrap text-zinc-300">
+              {content || "Nothing written yet."}
+            </p>
+
+            <p className="mt-6 text-sm text-violet-400">
+              Category: {tag}
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
