@@ -48,6 +48,19 @@ const readingTime = Math.ceil(wordCount / 200);
     alert("Note validation successful!");
   };
 
+  const handleClear = () => {
+    const confirmClear = window.confirm("Are you sure you want to clear this note?");
+
+    if (!confirmClear) return;
+
+    setTitle("");
+    setContent("");
+    setTag("General");
+    setPinned(false);
+    setNoteColor("default");
+    setError("");
+  };
+
   return (
     <div className={`min-h-screen ${colorClasses[noteColor]} px-5 py-8 text-white transition-colors duration-300`}>
       <div className="mx-auto max-w-4xl">
@@ -80,6 +93,12 @@ const readingTime = Math.ceil(wordCount / 200);
               className="rounded-lg border border-zinc-700 px-4 py-2.5 text-sm text-zinc-300 hover:bg-zinc-800"
             >
               Preview
+            </button>
+            <button
+              onClick={handleClear}
+              className="rounded-lg border border-zinc-700 px-4 py-2 text-sm  text-zinc-300 hover:bg-zinc-800 "
+            >
+              Clear
             </button>
           </div>
 
