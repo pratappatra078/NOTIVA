@@ -1,15 +1,15 @@
-import { Link,useNavigate } from "react-router-dom";
+
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import {
   NotebookPen,
   ArrowLeft,
   Trash2,
   RotateCcw,
-  Trash,
 } from "lucide-react";
 
 function TrashPage() {
-  const deletedNotes = [
+  const [deletedNotes] = useState([
     {
       id: 1,
       title: "Old Project Ideas",
@@ -22,16 +22,14 @@ function TrashPage() {
       content: "Temporary information and reminders...",
       date: "Deleted 2 days ago",
     },
-  ];
+  ]);
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-
   const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-[#09090b] px-6 py-8 text-white">
       <div className="mx-auto max-w-5xl">
-
         <header className="flex items-center justify-between">
           <Link
             to="/dashboard"
@@ -66,109 +64,90 @@ function TrashPage() {
           </div>
 
           <div className="mt-5 space-y-4">
-            {deletedNotes.map((note) => (
-              <article
-                key={note.id}
-                className="flex flex-col justify-between gap-4 rounded-xl border border-zinc-800 bg-[#111114] p-5 sm:flex-row sm:items-center"
-              >
-                <div>
-                  <h3 className="font-semibold">{note.title}</h3>
-                  <p className="mt-2 text-sm text-zinc-400">
-                    {note.content}
-                  </p>
-                  <p className="mt-3 text-xs text-zinc-600">
-                    {note.date}
-                  </p>
-                </div>
-
-                <div className="flex gap-3">
-                  <button
-                  onClick={() => {
-                    alert("Restore UI working! Backend integration comes later.");
-                    navigate("/dashboard");
-                  }}
-                  className="flex items-center gap-2 rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-800"
+            {deletedNotes.length === 0 ? (
+              <div className="py-16 text-center">
+                <Trash2 size={40} className="mx-auto text-zinc-600" />
+                <h2 className="mt-4 text-xl font-semibold">
+                  Your trash is empty
+                </h2>
+                <p className="mt-2 text-sm text-zinc-400">
+                  Deleted notes will appear here.
+                </p>
+              </div>
+            ) : (
+              deletedNotes.map((note) => (
+                <article
+                  key={note.id}
+                  className="flex flex-col justify-between gap-4 rounded-xl border border-zinc-800 bg-[#111114] p-5 sm:flex-row sm:items-center"
                 >
-                  <RotateCcw size={16} />
-                  Restore
-                </button>
-
-                  <button
-                  onClick={() => setShowDeleteModal(true)}
-                  className="rounded-lg px-3 py-2 text-sm text-red-400 hover:bg-red-500/10"
-                >
-                  Delete Permanently
-                </button>
-                </div>
-                {showDeleteModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-                  <div className="w-full max-w-sm rounded-xl border border-zinc-700 bg-[#18181b] p-6">
-                    <h2 className="text-lg font-semibold text-white">
-                      Delete Permanently?
-                    </h2>
-
+                  <div>
+                    <h3 className="font-semibold">{note.title}</h3>
                     <p className="mt-2 text-sm text-zinc-400">
-                      This action cannot be undone.
+                      {note.content}
                     </p>
-
-                    <div className="mt-6 flex justify-end gap-3">
-                      <button
-                        onClick={() => setShowDeleteModal(false)}
-                        className="rounded-lg px-4 py-2 text-zinc-300 hover:bg-zinc-700"
-                      >
-                        Cancel
-                      </button>
-
-                      <button
-                        onClick={() => {
-                          alert("Permanent delete UI working!");
-                          setShowDeleteModal(false);
-                        }}
-                        className="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-500"
-                      >
-                        Delete
-                      </button>
-                    </div>
+                    <p className="mt-3 text-xs text-zinc-600">
+                      {note.date}
+                    </p>
                   </div>
-                </div>
-              )}
-              </article>
-            ))}
+
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => {
+                        alert("Restore UI working!");
+                        navigate("/dashboard");
+                      }}
+                      className="flex items-center gap-2 rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-800"
+                    >
+                      <RotateCcw size={16} />
+                      Restore
+                    </button>
+
+                    <button
+                      onClick={() => setShowDeleteModal(true)}
+                      className="rounded-lg px-3 py-2 text-sm text-red-400 hover:bg-red-500/10"
+                    >
+                      Delete Permanently
+                    </button>
+                  </div>
+                </article>
+              ))
+            )}
           </div>
         </section>
       </div>
+
       {showDeleteModal && (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-        <div className="w-full max-w-sm rounded-xl border border-zinc-700 bg-[#18181b] p-6">
-          <h2 className="text-lg font-semibold text-white">
-            Delete Permanently?
-          </h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div className="w-full max-w-sm rounded-xl border border-zinc-700 bg-[#18181b] p-6">
+            <h2 className="text-lg font-semibold">
+              Delete Permanently?
+            </h2>
 
-          <p className="mt-2 text-sm text-zinc-400">
-            This action cannot be undone.
-          </p>
+            <p className="mt-2 text-sm text-zinc-400">
+              This action cannot be undone.
+            </p>
 
-          <div className="mt-6 flex justify-end gap-3">
-            <button
-              onClick={() => setShowDeleteModal(false)}
-              className="rounded-lg px-4 py-2 text-zinc-300 hover:bg-zinc-700"
-            >
-              Cancel
-            </button>
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                onClick={() => setShowDeleteModal(false)}
+                className="rounded-lg px-4 py-2 text-zinc-300 hover:bg-zinc-700"
+              >
+                Cancel
+              </button>
 
-            <button
-              onClick={() => {
-                alert("Permanent delete UI working!");
-                setShowDeleteModal(false);
-              }}
-              className="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-500"
-            >
-              Delete
-            </button>
+              <button
+                onClick={() => {
+                  alert("Permanent delete UI working!");
+                  setShowDeleteModal(false);
+                }}
+                className="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-500"
+              >
+                Delete
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-    )}
+      )}
     </div>
   );
 }
