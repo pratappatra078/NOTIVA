@@ -15,9 +15,17 @@ function NoteEditorPage() {
   const [tag,setTag] = useState("General");
   const [pinned,setPinned] = useState(false);
   const [noteColor, setNoteColor] = useState("default");
+  const colorClasses = {
+  default: "bg-[#09090b]",
+  purple: "bg-purple-950/40",
+  blue: "bg-blue-950/40",
+  green: "bg-green-950/40",
+  yellow: "bg-yellow-950/40",
+  red: "bg-red-950/40",
+};
 
   return (
-    <div className="min-h-screen bg-[#09090b] px-5 py-8 text-white">
+    <div className={`min-h-screen ${colorClasses[noteColor]} px-5 py-8 text-white transition-colors duration-300`}>
       <div className="mx-auto max-w-4xl">
 
         <header className="flex items-center justify-between">
