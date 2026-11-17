@@ -11,7 +11,13 @@ import SettingsPage from "./pages/SettingsPage";
 import NoteDetailsPage from "./pages/NoteDetailsPage";
 import EditNotePage from "./pages/EditNotePage";
 
+import { useEffect } from "react";
+import testApiConnection from "./services/apiTest.js";
+
 function App() {
+  useEffect(() => {
+  testApiConnection();
+}, []);
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
