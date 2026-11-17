@@ -10,11 +10,13 @@ import {
 } from "lucide-react";
 
 function NoteEditorPage() {
+  const MAX_CHARACTERS = 5000;
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [tag,setTag] = useState("General");
   const [pinned,setPinned] = useState(false);
   const [noteColor, setNoteColor] = useState("default");
+
   const colorClasses = {
   default: "bg-[#09090b]",
   purple: "bg-purple-950/40",
@@ -25,6 +27,7 @@ function NoteEditorPage() {
 };
   const [showPreview, setShowPreview] = useState(false);
   const [error, setError] = useState("");
+
   const handleSave = () => {
     if (!title.trim()) {
       setError("Please enter a note title.");
@@ -158,7 +161,12 @@ function NoteEditorPage() {
           />
 
           <div className="border-t border-zinc-800 pt-4 text-xs text-zinc-600">
-            {content.length} characters
+            <div className="flex justify-between border-t border-zinc-800 pt-4 text-xs text-zinc-500">
+            <span>{content.length} / {MAX_CHARACTERS} characters</span>
+            <span className={content.length >= MAX_CHARACTERS ? "text-red-400" : ""}>
+              {MAX_CHARACTERS - content.length} remaining
+            </span>
+          </div>
           </div>
         </div>
       </div>
