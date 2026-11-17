@@ -26,6 +26,7 @@ function TrashPage() {
   ]);
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showEmptyTrashModal , setShowEmptyTrashModal] = useState(false);
   const navigate = useNavigate();
 
   return (
@@ -59,7 +60,11 @@ function TrashPage() {
 
           <div className="mt-10 flex items-center justify-between">
             <h2 className="font-semibold">Recently Deleted</h2>
-            <button className="text-sm text-red-400 hover:text-red-300">
+            <button
+              onClick={() => setShowEmptyTrashModal(true)}
+              disabled={deletedNotes.length === 0}
+              className="text-sm text-red-400 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+            >
               Empty Trash
             </button>
           </div>
@@ -150,6 +155,38 @@ function TrashPage() {
                 className="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-500"
               >
                 Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {showEmptyTrashModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div className="w-full max-w-sm rounded-xl border border-zinc-700 bg-[#18181b] p-6">
+            <h2 className="text-lg font-semibold">
+              Empty Entire Trash?
+            </h2>
+
+            <p className="mt-2 text-sm text-zinc-400">
+              All deleted notes will be permanently removed. This cannot be undone.
+            </p>
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                onClick={() => setShowEmptyTrashModal(false)}
+                className="rounded-lg px-4 py-2 text-zinc-300 hover:bg-zinc-700"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={() => {
+                  setDeletedNotes([]);
+                  setShowEmptyTrashModal(false);
+                }}
+                className="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-500"
+              >
+                Empty Trash
               </button>
             </div>
           </div>
