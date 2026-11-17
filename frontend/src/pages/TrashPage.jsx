@@ -100,6 +100,38 @@ function TrashPage() {
                   Delete Permanently
                 </button>
                 </div>
+                {showDeleteModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+                  <div className="w-full max-w-sm rounded-xl border border-zinc-700 bg-[#18181b] p-6">
+                    <h2 className="text-lg font-semibold text-white">
+                      Delete Permanently?
+                    </h2>
+
+                    <p className="mt-2 text-sm text-zinc-400">
+                      This action cannot be undone.
+                    </p>
+
+                    <div className="mt-6 flex justify-end gap-3">
+                      <button
+                        onClick={() => setShowDeleteModal(false)}
+                        className="rounded-lg px-4 py-2 text-zinc-300 hover:bg-zinc-700"
+                      >
+                        Cancel
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          alert("Permanent delete UI working!");
+                          setShowDeleteModal(false);
+                        }}
+                        className="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-500"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
               </article>
             ))}
           </div>
