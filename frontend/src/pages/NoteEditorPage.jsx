@@ -14,6 +14,7 @@ function NoteEditorPage() {
   const [content, setContent] = useState("");
   const [tag,setTag] = useState("General");
   const [pinned,setPinned] = useState(false);
+  const [noteColor, setNoteColor] = useState("default");
 
   return (
     <div className="min-h-screen bg-[#09090b] px-5 py-8 text-white">
@@ -52,6 +53,7 @@ function NoteEditorPage() {
           />
 
           <div className="mt-6 flex flex-wrap items-center gap-5 text-sm">
+            
             {/* Tag Selector */}
             <div className="flex items-center gap-2 text-zinc-400">
                 <Tag size={16} />
@@ -81,6 +83,35 @@ function NoteEditorPage() {
                 <Pin size={16} />
                 {pinned ? "Pinned" : "Not pinned"}
             </button>
+            <div className="mt-6">
+              <label className="mb-3 block text-sm text-zinc-300">
+                Note Color
+              </label>
+
+              <div className="flex gap-3">
+                {[
+                  { name: "default", color: "bg-zinc-800" },
+                  { name: "purple", color: "bg-purple-500" },
+                  { name: "blue", color: "bg-blue-500" },
+                  { name: "green", color: "bg-green-500" },
+                  { name: "yellow", color: "bg-yellow-500" },
+                  { name: "red", color: "bg-red-500" },
+                ].map((item) => (
+                  <button
+                    key={item.name}
+                    type="button"
+                    onClick={() => setNoteColor(item.name)}
+                    className={`h-8 w-8 rounded-full ${item.color} ${
+                      noteColor === item.name
+                        ? "ring-2 ring-white ring-offset-2 ring-offset-[#09090b]"
+                        : ""
+                    }`}
+                    aria-label={`Select ${item.name} color`}
+                  />
+                ))}
+              </div>
+            </div>
+            
             </div>
 
           <textarea
