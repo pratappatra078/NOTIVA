@@ -24,6 +24,21 @@ function NoteEditorPage() {
   red: "bg-red-950/40",
 };
   const [showPreview, setShowPreview] = useState(false);
+  const [error, setError] = useState("");
+  const handleSave = () => {
+    if (!title.trim()) {
+      setError("Please enter a note title.");
+      return;
+    }
+
+    if (!content.trim()) {
+      setError("Please write some note content.");
+      return;
+    }
+
+    setError("");
+    alert("Note validation successful!");
+  };
 
   return (
     <div className={`min-h-screen ${colorClasses[noteColor]} px-5 py-8 text-white transition-colors duration-300`}>
@@ -47,7 +62,7 @@ function NoteEditorPage() {
         <div className="mt-12">
           <div className="flex items-center justify-between">
             <p className="text-sm text-zinc-500">Create a new note</p>
-            <button className="flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-2.5 font-semibold hover:bg-violet-500">
+            <button onclick={handleSave} className="flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-2.5 font-semibold hover:bg-violet-500">
               <Save size={17} />
               Save Note
             </button>
@@ -67,6 +82,11 @@ function NoteEditorPage() {
             placeholder="Give your note a title..."
             className="mt-8 w-full border-b border-zinc-800 bg-transparent pb-5 text-3xl font-bold outline-none placeholder:text-zinc-600"
           />
+          {error && (
+            <p className="mt-3 text-sm text-red-400">
+              {error}
+            </p>
+          )}
 
           <div className="mt-6 flex flex-wrap items-center gap-5 text-sm">
             
