@@ -11,6 +11,7 @@ import {
 
 function NoteEditorPage() {
   const MAX_CHARACTERS = 5000;
+  const MAX_TITLE_LENGTH = 100 ;
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [tag,setTag] = useState("General");
@@ -127,9 +128,13 @@ const readingTime = Math.ceil(wordCount / 200);
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
+            maxLength={MAX_TITLE_LENGTH}
             placeholder="Give your note a title..."
             className="mt-8 w-full border-b border-zinc-800 bg-transparent pb-5 text-3xl font-bold outline-none placeholder:text-zinc-600"
           />
+          <p className="mt-1 text-right text-xs text-zinc-500">
+            {title.length}/{MAX_TITLE_LENGTH} characters
+          </p>
           {error && (
             <p className="mt-3 text-sm text-red-400">
               {error}
