@@ -27,6 +27,11 @@ function NoteEditorPage() {
 };
   const [showPreview, setShowPreview] = useState(false);
   const [error, setError] = useState("");
+  const wordCount = content.trim()
+  ? content.trim().split(/\s+/).length
+  : 0;
+
+const readingTime = Math.ceil(wordCount / 200);
 
   const handleSave = () => {
     if (!title.trim()) {
@@ -65,7 +70,7 @@ function NoteEditorPage() {
         <div className="mt-12">
           <div className="flex items-center justify-between">
             <p className="text-sm text-zinc-500">Create a new note</p>
-            <button onclick={handleSave} className="flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-2.5 font-semibold hover:bg-violet-500">
+            <button onClick={handleSave} className="flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-2.5 font-semibold hover:bg-violet-500">
               <Save size={17} />
               Save Note
             </button>
@@ -156,17 +161,23 @@ function NoteEditorPage() {
           <textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
+            maxLength={MAX_CHARACTERS}
             placeholder="Start writing your thoughts..."
             className="mt-8 min-h-[400px] w-full resize-y bg-transparent text-base leading-8 text-zinc-300 outline-none placeholder:text-zinc-600"
           />
 
           <div className="border-t border-zinc-800 pt-4 text-xs text-zinc-600">
-            <div className="flex justify-between border-t border-zinc-800 pt-4 text-xs text-zinc-500">
-            <span>{content.length} / {MAX_CHARACTERS} characters</span>
-            <span className={content.length >= MAX_CHARACTERS ? "text-red-400" : ""}>
-              {MAX_CHARACTERS - content.length} remaining
-            </span>
-          </div>
+            <div className="flex flex-wrap justify-between gap-3 border-t border-zinc-800 pt-4 text-xs text-zinc-500">
+          <span>
+            {content.length} / {MAX_CHARACTERS} characters
+          </span>
+
+          <span>{wordCount} words</span>
+
+          <span>
+            {readingTime} min read
+          </span>
+        </div>
           </div>
         </div>
       </div>
