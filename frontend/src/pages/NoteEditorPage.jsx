@@ -225,7 +225,7 @@ const readingTime = Math.ceil(wordCount / 200);
             onChange={(e) => setContent(e.target.value)}
             maxLength={MAX_CHARACTERS}
             placeholder="Start writing your thoughts..."
-            className="mt-8 min-h-[400px] w-full resize-y bg-transparent text-base leading-8 text-zinc-300 outline-none placeholder:text-zinc-600"
+            className="mt-8 min-h-400px w-full resize-y bg-transparent text-base leading-8 text-zinc-300 outline-none placeholder:text-zinc-600"
           />
 
           <div className="border-t border-zinc-800 pt-4 text-xs text-zinc-600">
