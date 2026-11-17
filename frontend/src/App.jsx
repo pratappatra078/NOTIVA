@@ -10,6 +10,7 @@ import PinnedPage from "./pages/PinnedPage";
 import SettingsPage from "./pages/SettingsPage";
 import NoteDetailsPage from "./pages/NoteDetailsPage";
 import EditNotePage from "./pages/EditNotePage";
+import ProtectedRoute from "./components/common/ProtectedRoute.jsx";
 
 function App() {
   return (
@@ -17,13 +18,16 @@ function App() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
-      <Route path="/dashboard" element={<DashboardPage />} />
-      <Route path="/notes/new" element={<NoteEditorPage />} />
-      <Route path="/trash" element={<TrashPage />} />
-      <Route path="/pinned" element={<PinnedPage />} />
-      <Route path="/settings" element={<SettingsPage />} />
-      <Route path="/notes/:id" element={<NoteDetailsPage />} />
-      <Route path="/notes/:id/edit" element={<EditNotePage />} />
+      {/* Protected Routes */}
+      <Route element={<ProtectedRoute />}>
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/notes/new" element={<NoteEditorPage />} />
+        <Route path="/trash" element={<TrashPage />} />
+        <Route path="/pinned" element={<PinnedPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/notes/:id" element={<NoteDetailsPage />} />
+        <Route path="/notes/:id/edit" element={<EditNotePage />} />
+      </Route>
     </Routes>
   );
 }

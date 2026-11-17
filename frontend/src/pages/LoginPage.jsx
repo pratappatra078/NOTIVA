@@ -2,10 +2,12 @@ import { useState } from "react";
 import { Link,useNavigate } from "react-router-dom";
 import { NotebookPen, ArrowLeft, Mail, Lock } from "lucide-react";
 import api from "../services/api";
+import { useAuth } from "../context/AuthContex";
 
 
 
 function LoginPage() {
+  const { refreshUser } = useAuth();
   
 const [email, setEmail] = useState("");
 const [password, setPassword] = useState("");
@@ -24,7 +26,10 @@ const navigate = useNavigate();
       password,
     });
 
-    alert(response.data.message || "Login successful!");
+    // alert(response.data.message || "Login successful!");
+    // navigate("/dashboard");
+    await api.post("/auth/login",{email,password});
+    await refreshUser();
     navigate("/dashboard");
   } catch (error) {
     setError(
