@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -60,6 +60,27 @@ const readingTime = Math.ceil(wordCount / 200);
     setNoteColor("default");
     setError("");
   };
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.ctrlKey && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        handleSave();
+      }
+
+      if (e.ctrlKey && e.key === "Enter") {
+        setShowPreview(true);
+      }
+
+      if (e.key === "Escape") {
+        setShowPreview(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [title, content, tag, pinned, noteColor]);
 
   return (
     <div className={`min-h-screen ${colorClasses[noteColor]} px-5 py-8 text-white transition-colors duration-300`}>
