@@ -1,8 +1,39 @@
-
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link,useNavigate } from "react-router-dom";
 import { NotebookPen, ArrowLeft, Mail, Lock } from "lucide-react";
+import api from "../services/api";
+
+
 
 function LoginPage() {
+  
+const [email, setEmail] = useState("");
+const [password, setPassword] = useState("");
+const [error, setError] = useState("");
+const [loading, setLoading] = useState(false);
+const navigate = useNavigate();
+
+  const handleLogin = async (e) => {
+  e.preventDefault();
+  setError("");
+  setLoading(true);
+
+  try {
+    const response = await api.post("/auth/login", {
+      email,
+      password,
+    });
+
+    alert(response.data.message || "Login successful!");
+    navigate("/dashboard");
+  } catch (error) {
+    setError(
+      error.response?.data?.message || "Login failed."
+    );
+  } finally {
+    setLoading(false);
+  }
+};
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#09090b] px-5 text-white">
       <div className="w-full max-w-md">
@@ -20,7 +51,7 @@ function LoginPage() {
             Sign in to continue to your workspace.
           </p>
 
-          <form className="mt-8 space-y-5">
+          <form onSubmit={handleLogin} className="mt-8 space-y-5">
             <div>
               <label className="mb-2 block text-sm text-zinc-300">
                 Email address
@@ -29,6 +60,9 @@ function LoginPage() {
                 <Mail size={18} className="text-zinc-500" />
                 <input
                   type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
                   placeholder="you@example.com"
                   className="w-full bg-transparent py-3 outline-none"
                 />
@@ -43,17 +77,23 @@ function LoginPage() {
                 <Lock size={18} className="text-zinc-500" />
                 <input
                   type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
                   placeholder="Enter your password"
                   className="w-full bg-transparent py-3 outline-none"
                 />
               </div>
             </div>
+            {error && (
+              <p className="text-sm text-red-400">{error}</p>
+            )}
 
             <button
-              type="submit"
+              type="submit" disabled={loading}
               className="w-full rounded-lg bg-violet-600 py-3 font-semibold transition hover:bg-violet-500"
             >
-              Sign In
+              {loading ? "Signing In..." : "Sign In"}
             </button>
           </form>
 
