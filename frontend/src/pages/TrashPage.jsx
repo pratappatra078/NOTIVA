@@ -9,7 +9,8 @@ import {
 } from "lucide-react";
 
 function TrashPage() {
-  const [deletedNotes] = useState([
+  const [selectedNoteId, setSelectedNoteId] = useState(null);
+  const [deletedNotes, setDeletedNotes] = useState([
     {
       id: 1,
       title: "Old Project Ideas",
@@ -103,7 +104,10 @@ function TrashPage() {
                     </button>
 
                     <button
-                      onClick={() => setShowDeleteModal(true)}
+                      onClick={() => {
+                        setSelectedNoteId(note.id);
+                        setShowDeleteModal(true);
+                      }}
                       className="rounded-lg px-3 py-2 text-sm text-red-400 hover:bg-red-500/10"
                     >
                       Delete Permanently
@@ -137,8 +141,11 @@ function TrashPage() {
 
               <button
                 onClick={() => {
-                  alert("Permanent delete UI working!");
+                  setDeletedNotes((prev) =>
+                    prev.filter((note) => note.id !== selectedNoteId)
+                  );
                   setShowDeleteModal(false);
+                  setSelectedNoteId(null);
                 }}
                 className="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-500"
               >
