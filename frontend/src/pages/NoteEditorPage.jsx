@@ -9,6 +9,7 @@ import {
   Tag,
 } from "lucide-react";
 
+
 function NoteEditorPage() {
   const MAX_CHARACTERS = 5000;
   const MAX_TITLE_LENGTH = 100 ;
@@ -82,6 +83,22 @@ const readingTime = Math.ceil(wordCount / 200);
 
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [title, content, tag, pinned, noteColor]);
+
+    useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      if (title.trim() || content.trim()) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [title, content]);
+
 
   return (
     <div className={`min-h-screen ${colorClasses[noteColor]} px-5 py-8 text-white transition-colors duration-300`}>
