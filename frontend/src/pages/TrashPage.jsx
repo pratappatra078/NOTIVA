@@ -99,9 +99,12 @@ function TrashPage() {
                   <div className="flex gap-3">
                     <button
                       onClick={() => {
-                        alert("Restore UI working!");
-                        navigate("/dashboard");
-                      }}
+                      setDeletedNotes((prev) =>
+                        prev.filter((item) => item.id !== note.id)
+                      );
+
+                      alert("Note restored successfully!");
+                    }}
                       className="flex items-center gap-2 rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-800"
                     >
                       <RotateCcw size={16} />
