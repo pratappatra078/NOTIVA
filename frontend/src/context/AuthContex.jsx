@@ -7,7 +7,8 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-
+  
+  // keep data on refresh function 
   const refreshUser = async () => {
     try {
       const response = await api.get("/auth/me");
@@ -32,9 +33,21 @@ export function AuthProvider({ children }) {
     refreshUser();
   }, []);
 
+  // logout function 
+    const logout = async () => {
+    try {
+      await api.post("/auth/logout");
+      setUser(null);
+      return true;
+    } catch (error) {
+      console.error("Logout error :", error.response?.data || error.message);
+      return false;
+    }
+  };
+
   return (
     <AuthContext.Provider
-      value={{ user, setUser, loading, refreshUser }}
+      value={{ user, setUser, loading, refreshUser,logout }} 
     >
       {children}
     </AuthContext.Provider>

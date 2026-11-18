@@ -1,20 +1,8 @@
-
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import {
-  NotebookPen,
-  LayoutDashboard,
-  Trash2,
-  Settings,
-  Plus,
-  Search,
-  Pin,
-  Menu,
-  X,
-} from "lucide-react";
+import { NotebookPen,LayoutDashboard,Trash2,Settings,Plus,Search,Pin,Menu,X,LogOut } from "lucide-react";
 
 import NoteCard from "../components/common/NoteCard";
-
 import { useAuth } from "../context/AuthContex.jsx";  
 
 // Sample notes
@@ -52,7 +40,7 @@ function DashboardPage() {
   const [filterTag, setFilterTag] = useState("All");
   const [showPinned, setShowPinned] = useState(false);
 
-  const { user , loading} = useAuth();
+  const { user, loading, logout } = useAuth();
 
   const navigate = useNavigate();
 
@@ -83,8 +71,17 @@ function DashboardPage() {
     }
   });
 
+  const handleLogout = async () => {
+    const success = await logout();
+
+    if (success) {
+      navigate("/login", { replace: true });
+    }
+  };
+
   return (
     <div className="flex min-h-screen bg-[#09090b] text-white">
+
       {/* Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-zinc-800 bg-[#111114] p-6 transition-transform md:static md:translate-x-0 ${
@@ -114,11 +111,16 @@ function DashboardPage() {
           <Plus size={18} /> New Note
         </button>
 
+        {/* all notes button  */}
         <nav className="mt-10 space-y-3">
-          <button className="flex w-full items-center gap-3 rounded-lg bg-violet-500/10 px-4 py-3 text-violet-400">
+
+            {/* all notes */}
+          <button 
+          className="flex w-full items-center gap-3 rounded-lg bg-violet-500/10 px-4 py-3 text-violet-400">
             <LayoutDashboard size={19} /> All Notes
           </button>
 
+          {/* Pinned notes */}
           <button
             onClick={() => navigate("/pinned")}
             className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-zinc-400 hover:bg-zinc-800"
@@ -126,21 +128,36 @@ function DashboardPage() {
             <Pin size={19} /> Pinned
           </button>
 
+        {/* trash notes */}
           <button
             onClick={() => navigate("/trash")}
             className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-zinc-400 hover:bg-zinc-800"
           >
             <Trash2 size={19} /> Trash
           </button>
+
         </nav>
 
-        <div className="absolute bottom-6 left-6 right-6">
+        <div className="absolute bottom-6 left-6 right-6 space-y-2">
+
+          {/* Settings */}
           <button
             onClick={() => navigate("/settings")}
             className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-zinc-400 hover:bg-zinc-800"
           >
-            <Settings size={19} /> Settings
+            <Settings size={19} />
+            Settings
           </button>
+
+          {/* Logout */}
+          <button
+            onClick={handleLogout}
+            className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-red-400 hover:bg-red-500/10"
+          >
+            <LogOut size={18} />
+            Logout
+          </button>
+
         </div>
       </aside>
 
