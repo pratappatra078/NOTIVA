@@ -1,37 +1,10 @@
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { NotebookPen,LayoutDashboard,Trash2,Settings,Plus,Search,Pin,Menu,X,LogOut } from "lucide-react";
-
+import api from "../services/api.js";
 import NoteCard from "../components/common/NoteCard";
 import { useAuth } from "../context/AuthContex.jsx";  
 
-// Sample notes
-const notes = [
-  {
-    id: 1,
-    title: "Learning React",
-    content: "Understanding components, props, state and hooks.",
-    tag: "Learning",
-    date: "Today",
-    pinned: true,
-  },
-  {
-    id: 2,
-    title: "Project Ideas",
-    content: "Build useful applications to improve development skills.",
-    tag: "Projects",
-    date: "Yesterday",
-    pinned: false,
-  },
-  {
-    id: 3,
-    title: "Daily Journal",
-    content: "Track daily progress and important thoughts.",
-    tag: "Personal",
-    date: "Today",
-    pinned: false,
-  },
-];
 
 function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -42,20 +15,25 @@ function DashboardPage() {
 
   const { user, loading, logout } = useAuth();
 
+  const [notes, setNotes] = useState([]);
+  const [notesLoading, setNotesLoading] = useState(true);
+  const [notesError, setNotesError] = useState("");
+
+
   const navigate = useNavigate();
 
   // Search notes
-  const filteredNotes = notes.filter((note) => {
-  const matchesSearch = `${note.title} ${note.content} ${note.tag}`
-    .toLowerCase()
-    .includes(search.toLowerCase());
+    const filteredNotes = notes.filter((note) => {
+    const matchesSearch = `${note.title} ${note.content} ${note.tag}`
+      .toLowerCase()
+      .includes(search.toLowerCase());
 
-  const matchesTag =
-    filterTag === "All" || note.tag === filterTag;
-  const matchesPinned = !showPinned || note.pinned;
+    const matchesTag =
+      filterTag === "All" || note.tag === filterTag;
+    const matchesPinned = !showPinned || note.pinned;
 
-  return matchesSearch && matchesTag && matchesPinned;
-});
+    return matchesSearch && matchesTag && matchesPinned;
+  });
 
   // Sort notes
   const sortedNotes = [...filteredNotes].sort((a, b) => {
@@ -65,11 +43,11 @@ function DashboardPage() {
       case "az":
         return a.title.localeCompare(b.title);
       case "za":
-        return b.title.localeCompare(a.title);
-      default:
-        return b.id - a.id;
-    }
-  });
+          return b.title.localeCompare(a.title);
+        default:
+          return b.id - a.id;
+      }
+    });
 
   const handleLogout = async () => {
     const success = await logout();
@@ -79,6 +57,44 @@ function DashboardPage() {
     }
   };
 
+    useEffect(() => {
+    const fetchNotes = async () => {
+      try {
+        const response = await api.get("/notes");
+
+        const notesData =
+          response.data.data?.notes ??
+          response.data.notes ??
+          [];
+
+        setNotes(notesData);
+      } catch (error) {
+        setNotesError(
+          error.response?.data?.message || "Failed to load notes."
+        );
+      } finally {
+        setNotesLoading(false);
+      }
+    };
+
+    fetchNotes();
+  }, []);
+
+    if (notesLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#09090b] text-white">
+        Loading your notes...
+      </div>
+    );
+  }
+
+  if (notesError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#09090b] text-red-400">
+        {notesError}
+      </div>
+    );
+  }
   return (
     <div className="flex min-h-screen bg-[#09090b] text-white">
 
