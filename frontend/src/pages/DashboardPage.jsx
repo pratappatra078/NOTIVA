@@ -103,6 +103,15 @@ function DashboardPage() {
             <X />
           </button>
         </div>
+        <div className="mt-8 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+          <p className="text-sm font-semibold text-white">
+            {user?.name || "User"}
+          </p>
+
+          <p className="mt-1 truncate text-xs text-zinc-500">
+            {user?.email || "No email available"}
+          </p>
+        </div>
 
         <button
           onClick={() => navigate("/notes/new")}
@@ -158,6 +167,7 @@ function DashboardPage() {
             Logout
           </button>
 
+        
         </div>
       </aside>
 
