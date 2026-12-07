@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="notivaFavBg" x1="8" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8b5cf6" />
+      <stop offset="55%" stop-color="#6d28d9" />
+      <stop offset="100%" stop-color="#4f46e5" />
+    </linearGradient>
+    <linearGradient id="notivaFavFold" x1="38" y1="14" x2="50" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f5d0fe" />
+      <stop offset="100%" stop-color="#c084fc" />
+    </linearGradient>
+  </defs>
+
+  <rect width="64" height="64" rx="16" fill="url(#notivaFavBg)" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.5" />
+
+  <!-- Geometric Note-N Emblem -->
+  <path
+    d="M18 47V19C18 17.3431 19.3431 16 21 16H24.6C25.92 16 27.14 16.69 27.82 17.82L38 34.8V19C38 17.3431 39.3431 16 41 16H43C44.6569 16 46 17.3431 46 19V45C46 46.6569 44.6569 48 43 48H39.4C38.08 48 36.86 47.31 36.18 46.18L26 29.2V47C26 48.1046 25.1046 49 24 49H20C18.8954 49 18 48.1046 18 47Z"
+    fill="#ffffff"
+  />
+
+  <!-- Luminous Idea Spark / Corner Accent -->
+  <circle cx="46.5" cy="15.5" r="4.5" fill="url(#notivaFavFold)" />
+</svg>

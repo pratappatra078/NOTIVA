@@ -1,6 +1,8 @@
 
 import { Link } from "react-router-dom";
-import { NotebookPen, ArrowLeft, Pin } from "lucide-react";
+import { ArrowLeft, Pin } from "lucide-react";
+import BrandLogo from "../components/common/BrandLogo";
+import ThemeToggle from "../components/common/ThemeToggle";
 import NoteCard from "../components/common/NoteCard";
 
 function PinnedPage() {
@@ -22,27 +24,27 @@ function PinnedPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#09090b] px-6 py-8 text-white">
+    <div className="min-h-screen bg-zinc-50 px-6 py-8 text-zinc-900 transition-colors duration-200 dark:bg-[#09090b] dark:text-white">
       <div className="mx-auto max-w-6xl">
 
         <header className="flex items-center justify-between">
           <Link
             to="/dashboard"
-            className="flex items-center gap-2 text-zinc-400 hover:text-white"
+            className="flex items-center gap-2 text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
           >
             <ArrowLeft size={18} />
             Back to workspace
           </Link>
 
-          <div className="flex items-center gap-2">
-            <NotebookPen className="text-violet-500" />
-            <span className="font-bold">NOTIVA.</span>
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <BrandLogo size={28} textClassName="text-base" />
           </div>
         </header>
 
         <section className="mt-12">
           <div className="flex items-center gap-3">
-            <Pin className="text-violet-400" size={28} />
+            <Pin className="text-violet-600 dark:text-violet-400" size={28} />
             <div>
               <h1 className="text-3xl font-bold">Pinned Notes</h1>
               <p className="mt-1 text-sm text-zinc-500">
@@ -62,6 +64,7 @@ function PinnedPage() {
             {pinnedNotes.map((note) => (
               <NoteCard
                 key={note.id}
+                id={note.id}
                 title={note.title}
                 content={note.content}
                 tag={note.tag}

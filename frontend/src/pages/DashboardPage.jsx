@@ -1,7 +1,9 @@
 import { useNavigate } from "react-router-dom";
 import { useState,useEffect } from "react";
-import { NotebookPen,LayoutDashboard,Trash2,Settings,Plus,Search,Pin,Menu,X,LogOut } from "lucide-react";
+import { LayoutDashboard,Trash2,Settings,Plus,Search,Pin,Menu,X,LogOut } from "lucide-react";
 import api from "../services/api.js";
+import BrandLogo from "../components/common/BrandLogo";
+import ThemeToggle from "../components/common/ThemeToggle";
 import NoteCard from "../components/common/NoteCard";
 import { useAuth } from "../context/AuthContex.jsx";  
 
@@ -82,7 +84,7 @@ function DashboardPage() {
 
     if (notesLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#09090b] text-white">
+      <div className="min-h-screen flex items-center justify-center bg-zinc-50 text-zinc-900 dark:bg-[#09090b] dark:text-white">
         Loading your notes...
       </div>
     );
@@ -90,37 +92,32 @@ function DashboardPage() {
 
   if (notesError) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#09090b] text-red-400">
+      <div className="min-h-screen flex items-center justify-center bg-zinc-50 text-red-600 dark:bg-[#09090b] dark:text-red-400">
         {notesError}
       </div>
     );
   }
   return (
-    <div className="flex min-h-screen bg-[#09090b] text-white">
+    <div className="flex min-h-screen bg-zinc-50 text-zinc-900 transition-colors duration-200 dark:bg-[#09090b] dark:text-white">
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-zinc-800 bg-[#111114] p-6 transition-transform md:static md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-zinc-200 bg-white p-6 transition-transform md:static md:translate-x-0 dark:border-zinc-800 dark:bg-[#111114] ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <NotebookPen className="text-violet-500" size={25} />
-            <span className="text-xl font-bold">
-              NOTIVA<span className="text-violet-500">.</span>
-            </span>
-          </div>
+          <BrandLogo size={30} textClassName="text-xl" />
 
           <button
             onClick={() => setSidebarOpen(false)}
-            className="md:hidden"
+            className="text-zinc-600 hover:text-zinc-900 md:hidden dark:text-zinc-400 dark:hover:text-white"
           >
             <X />
           </button>
         </div>
-        <div className="mt-8 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-          <p className="text-sm font-semibold text-white">
+        <div className="mt-8 rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900">
+          <p className="text-sm font-semibold text-zinc-900 dark:text-white">
             {user?.name || "User"}
           </p>
 
@@ -131,7 +128,7 @@ function DashboardPage() {
 
         <button
           onClick={() => navigate("/notes/new")}
-          className="mt-10 flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 py-3 font-semibold hover:bg-violet-500"
+          className="mt-10 flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 py-3 font-semibold text-white hover:bg-violet-500"
         >
           <Plus size={18} /> New Note
         </button>
@@ -141,14 +138,14 @@ function DashboardPage() {
 
             {/* all notes */}
           <button 
-          className="flex w-full items-center gap-3 rounded-lg bg-violet-500/10 px-4 py-3 text-violet-400">
+          className="flex w-full items-center gap-3 rounded-lg bg-violet-100 px-4 py-3 text-violet-700 dark:bg-violet-500/10 dark:text-violet-400">
             <LayoutDashboard size={19} /> All Notes
           </button>
 
           {/* Pinned notes */}
           <button
             onClick={() => navigate("/pinned")}
-            className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-zinc-400 hover:bg-zinc-800"
+            className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
           >
             <Pin size={19} /> Pinned
           </button>
@@ -156,7 +153,7 @@ function DashboardPage() {
         {/* trash notes */}
           <button
             onClick={() => navigate("/trash")}
-            className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-zinc-400 hover:bg-zinc-800"
+            className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
           >
             <Trash2 size={19} /> Trash
           </button>
@@ -168,7 +165,7 @@ function DashboardPage() {
           {/* Settings */}
           <button
             onClick={() => navigate("/settings")}
-            className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-zinc-400 hover:bg-zinc-800"
+            className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
           >
             <Settings size={19} />
             Settings
@@ -177,7 +174,7 @@ function DashboardPage() {
           {/* Logout */}
           <button
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-red-400 hover:bg-red-500/10"
+            className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
           >
             <LogOut size={18} />
             Logout
@@ -193,7 +190,7 @@ function DashboardPage() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="md:hidden"
+              className="text-zinc-700 md:hidden dark:text-zinc-200"
             >
               <Menu />
             </button>
@@ -206,15 +203,18 @@ function DashboardPage() {
             </div>
           </div>
 
-          <div className="hidden items-center gap-2 rounded-lg border border-zinc-800 px-4 py-2 sm:flex">
-            <Search size={18} className="text-zinc-500" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search notes..."
-              className="w-40 bg-transparent text-sm outline-none"
-            />
+          <div className="flex items-center gap-3">
+            <div className="hidden items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 sm:flex dark:border-zinc-800 dark:bg-transparent">
+              <Search size={18} className="text-zinc-400 dark:text-zinc-500" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search notes..."
+                className="w-40 bg-transparent text-sm outline-none placeholder:text-zinc-400 dark:placeholder:text-zinc-600"
+              />
+            </div>
+            <ThemeToggle />
           </div>
         </header>
 
@@ -230,10 +230,10 @@ function DashboardPage() {
 
           <button
             onClick={() => setShowPinned(!showPinned)}
-            className={`mt-5 rounded-lg border px-4 py-2 text-sm ${
+            className={`mr-3 mt-5 rounded-lg border px-4 py-2 text-sm ${
               showPinned
-                ? "border-violet-500 bg-violet-500/10 text-violet-400"
-                : "border-zinc-700 text-zinc-400"
+                ? "border-violet-500 bg-violet-100 text-violet-700 dark:bg-violet-500/10 dark:text-violet-400"
+                : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400"
             }`}
           >
             <Pin size={15} className="mr-2 inline" />
@@ -243,7 +243,7 @@ function DashboardPage() {
           <select
             value={filterTag}
             onChange={(e) => setFilterTag(e.target.value)}
-            className="mr-3 mt-5 rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-zinc-300"
+            className="mr-3 mt-5 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-700 dark:border-zinc-700 dark:bg-[#111114] dark:text-zinc-300"
           >
             <option value="All">All Categories</option>
             <option value="Personal">Personal</option>
@@ -256,7 +256,7 @@ function DashboardPage() {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="mt-5 rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-zinc-300"
+            className="mt-5 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-700 dark:border-zinc-700 dark:bg-[#111114] dark:text-zinc-300"
           >
             <option value="newest">Newest First</option>
             <option value="oldest">Oldest First</option>
@@ -273,8 +273,8 @@ function DashboardPage() {
                 ))}
               </div>
             ) : (
-              <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-800 text-center">
-                <Search size={35} className="text-zinc-600" />
+              <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 text-center dark:border-zinc-800">
+                <Search size={35} className="text-zinc-400 dark:text-zinc-600" />
 
                 <h3 className="mt-5 text-lg font-semibold">
                   No notes found
@@ -286,7 +286,7 @@ function DashboardPage() {
 
                 <button
                   onClick={() => setSearch("")}
-                  className="mt-5 rounded-lg bg-violet-600 px-5 py-2 text-sm font-semibold hover:bg-violet-500"
+                  className="mt-5 rounded-lg bg-violet-600 px-5 py-2 text-sm font-semibold text-white hover:bg-violet-500"
                 >
                   Clear Search
                 </button>

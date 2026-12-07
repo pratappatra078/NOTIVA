@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, NotebookPen, Pin, Tag ,Pencil,Trash2, X} from "lucide-react";
+import { ArrowLeft, Pin, Tag ,Pencil,Trash2, X} from "lucide-react";
+import BrandLogo from "../components/common/BrandLogo";
+import ThemeToggle from "../components/common/ThemeToggle";
 
 const sampleNotes = [
   {
@@ -37,9 +39,9 @@ function NoteDetailsPage() {
 
   if (!note) {
     return (
-      <div className="min-h-screen bg-[#09090b] p-10 text-center text-white">
+      <div className="min-h-screen bg-zinc-50 p-10 text-center text-zinc-900 dark:bg-[#09090b] dark:text-white">
         <h1 className="text-2xl font-bold">Note not found</h1>
-        <Link to="/dashboard" className="mt-5 inline-block text-violet-400">
+        <Link to="/dashboard" className="mt-5 inline-block text-violet-600 dark:text-violet-400">
           Back to Dashboard
         </Link>
       </div>
@@ -47,59 +49,64 @@ function NoteDetailsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#09090b] px-5 py-8 text-white">
+    <div className="min-h-screen bg-zinc-50 px-5 py-8 text-zinc-900 transition-colors duration-200 dark:bg-[#09090b] dark:text-white">
       <div className="mx-auto max-w-4xl">
         <header className="flex items-center justify-between">
-          <Link to="/dashboard" className="flex items-center gap-2 text-zinc-400 hover:text-white">
+          <Link to="/dashboard" className="flex items-center gap-2 text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white">
             <ArrowLeft size={18} /> Back to workspace
           </Link>
-          <NotebookPen className="text-violet-500" />
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <BrandLogo size={28} textClassName="text-base" />
+          </div>
         </header>
 
         <article className="mt-14">
-          <div className="flex items-center gap-3 text-sm text-zinc-400">
+          <div className="flex items-center gap-3 text-sm text-zinc-600 dark:text-zinc-400">
             <span className="flex items-center gap-2">
               <Tag size={15} /> {note.tag}
             </span>
-            {note.pinned && <Pin size={15} className="text-violet-400" />}
+            {note.pinned && <Pin size={15} className="text-violet-600 dark:text-violet-400" />}
             <span>{note.date}</span>
           </div>
 
           <h1 className="mt-7 text-4xl font-bold">{note.title}</h1>
 
-          <button
-            onClick={() => navigate(`/notes/${note.id}/edit`)}
-            className="mt-6 flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-semibold hover:bg-violet-500"
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button
+              onClick={() => navigate(`/notes/${note.id}/edit`)}
+              className="flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-500"
             >
-            <Pencil size={16} />
-            Edit Note
+              <Pencil size={16} />
+              Edit Note
             </button>
 
             <button
-            onClick={() => setShowDeleteModal(true)}
-            className="mt-4 flex items-center gap-2 rounded-lg border border-red-500/30 px-5 py-2.5 text-sm text-red-400 hover:bg-red-500/10"
+              onClick={() => setShowDeleteModal(true)}
+              className="flex items-center gap-2 rounded-lg border border-red-300 px-5 py-2.5 text-sm text-red-600 hover:bg-red-50 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10"
             >
-            <Trash2 size={16} />
-            Delete Note
+              <Trash2 size={16} />
+              Delete Note
             </button>
+          </div>
 
-          <div className="mt-8 whitespace-pre-wrap text-base leading-8 text-zinc-300">
+          <div className="mt-8 whitespace-pre-wrap text-base leading-8 text-zinc-700 dark:text-zinc-300">
             {note.content}
           </div>
         </article>
       </div>
       {showDeleteModal && (
-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-5">
-    <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-[#18181b] p-6">
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-5 backdrop-blur-xs dark:bg-black/70">
+    <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 text-zinc-900 shadow-xl dark:border-zinc-800 dark:bg-[#18181b] dark:text-white">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-bold">Delete Note?</h2>
 
         <button onClick={() => setShowDeleteModal(false)}>
-          <X className="text-zinc-400" />
+          <X className="text-zinc-500 dark:text-zinc-400" />
         </button>
       </div>
 
-      <p className="mt-4 text-sm text-zinc-400">
+      <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
         Are you sure you want to delete this note?
         This action will move it to Trash.
       </p>
@@ -107,7 +114,7 @@ function NoteDetailsPage() {
       <div className="mt-7 flex justify-end gap-3">
         <button
           onClick={() => setShowDeleteModal(false)}
-          className="rounded-lg border border-zinc-700 px-4 py-2 text-sm"
+          className="rounded-lg border border-zinc-300 px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
         >
           Cancel
         </button>
@@ -118,7 +125,7 @@ function NoteDetailsPage() {
             setShowDeleteModal(false);
             navigate("/dashboard");
           }}
-          className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold hover:bg-red-500"
+          className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500"
         >
           Delete
         </button>

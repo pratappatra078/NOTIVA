@@ -6,7 +6,7 @@ function PublicRoute() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#09090b] text-white">
+      <div className="min-h-screen flex items-center justify-center bg-zinc-50 text-zinc-900 dark:bg-[#09090b] dark:text-white">
         Checking authentication...
       </div>
     );
