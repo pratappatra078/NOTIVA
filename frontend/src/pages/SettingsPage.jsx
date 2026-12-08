@@ -1,7 +1,5 @@
 
-import { Link } from "react-router-dom";
 import {
-  ArrowLeft,
   User,
   Mail,
   Lock,
@@ -9,27 +7,13 @@ import {
   Bell,
   Shield,
 } from "lucide-react";
-import BrandLogo from "../components/common/BrandLogo";
 import ThemeToggle from "../components/common/ThemeToggle";
 
 function SettingsPage() {
   return (
-    <div className="min-h-screen bg-zinc-50 px-6 py-8 text-zinc-900 transition-colors duration-200 dark:bg-[#09090b] dark:text-white">
+    <div className="px-6 py-8 md:p-10">
       <div className="mx-auto max-w-4xl">
-
-        <header className="flex items-center justify-between">
-          <Link
-            to="/dashboard"
-            className="flex items-center gap-2 text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
-          >
-            <ArrowLeft size={18} />
-            Back to workspace
-          </Link>
-
-          <BrandLogo size={28} textClassName="text-base" />
-        </header>
-
-        <section className="mt-12">
+        <section>
           <h1 className="text-3xl font-bold">Settings</h1>
           <p className="mt-2 text-sm text-zinc-500">
             Manage your account and preferences.

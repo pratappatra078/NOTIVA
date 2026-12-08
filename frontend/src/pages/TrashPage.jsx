@@ -1,13 +1,9 @@
 
-import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import {
-  ArrowLeft,
   Trash2,
   RotateCcw,
 } from "lucide-react";
-import BrandLogo from "../components/common/BrandLogo";
-import ThemeToggle from "../components/common/ThemeToggle";
 
 function TrashPage() {
   const [selectedNoteId, setSelectedNoteId] = useState(null);
@@ -28,27 +24,11 @@ function TrashPage() {
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showEmptyTrashModal , setShowEmptyTrashModal] = useState(false);
-  const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-zinc-50 px-6 py-8 text-zinc-900 transition-colors duration-200 dark:bg-[#09090b] dark:text-white">
+    <div className="px-6 py-8 md:p-10">
       <div className="mx-auto max-w-5xl">
-        <header className="flex items-center justify-between">
-          <Link
-            to="/dashboard"
-            className="flex items-center gap-2 text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
-          >
-            <ArrowLeft size={18} />
-            Back to workspace
-          </Link>
-
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
-            <BrandLogo size={28} textClassName="text-base" />
-          </div>
-        </header>
-
-        <section className="mt-12">
+        <section>
           <div className="flex items-center gap-3">
             <Trash2 className="text-red-500 dark:text-red-400" size={28} />
             <div>

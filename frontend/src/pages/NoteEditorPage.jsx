@@ -7,8 +7,6 @@ import {
   Pin,
   Tag,
 } from "lucide-react";
-import BrandLogo from "../components/common/BrandLogo";
-import ThemeToggle from "../components/common/ThemeToggle";
 
 
 function NoteEditorPage() {
@@ -108,16 +106,11 @@ const readingTime = Math.ceil(wordCount / 200);
         <header className="flex items-center justify-between">
           <Link
             to="/dashboard"
-            className="flex items-center gap-2 text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+            className="flex items-center gap-2 text-sm text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
           >
-            <ArrowLeft size={19} />
+            <ArrowLeft size={18} />
             Back to workspace
           </Link>
-
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
-            <BrandLogo size={28} textClassName="text-base" />
-          </div>
         </header>
 
         <div className="mt-12">

@@ -7,7 +7,7 @@ const logger = require("../utils/logger.js");
 // Register User
 const registerUser = async (req, res) => {
     try {
-        const { name, email, password } = req.body;
+        const { name, email, password, dateOfBirth } = req.body;
 
         // Validate required fields
         if (!name || !email || !password) {
@@ -47,11 +47,24 @@ const registerUser = async (req, res) => {
         // Hash password
         const hashedPassword = await bcrypt.hash(password, 12);
 
+        // Parse optional date of birth
+        let parsedDob = null;
+        if (dateOfBirth) {
+            const dobDate = new Date(dateOfBirth);
+            if (Number.isNaN(dobDate.getTime()) || dobDate > new Date()) {
+                return res.status(400).json(
+                    new ApiResponse(400, "Please provide a valid date of birth.")
+                );
+            }
+            parsedDob = dobDate;
+        }
+
         // Create user
         const user = await User.create({
             name: name.trim(),
             email: normalizedEmail,
-            password: hashedPassword
+            password: hashedPassword,
+            dateOfBirth: parsedDob
         });
 
         // Success response
@@ -61,6 +74,7 @@ const registerUser = async (req, res) => {
                     id: user._id,
                     name: user.name,
                     email: user.email,
+                    dateOfBirth: user.dateOfBirth,
                     createdAt: user.createdAt
                 }
             })
@@ -195,6 +209,7 @@ const getCurrentUser = async (req, res) => {
                     id: user._id,
                     name: user.name,
                     email: user.email,
+                    dateOfBirth: user.dateOfBirth,
                     createdAt: user.createdAt
                 }
             })

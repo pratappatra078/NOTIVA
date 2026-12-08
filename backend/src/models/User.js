@@ -31,6 +31,11 @@ const userSchema = new mongoose.Schema(
             default: null
         },
 
+        dateOfBirth:{
+            type: Date,
+            default: null
+        },
+
         theme:{
             type: String,
             enum: ["light","dark","system"],

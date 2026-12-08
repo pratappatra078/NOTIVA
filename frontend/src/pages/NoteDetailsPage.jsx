@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Pin, Tag ,Pencil,Trash2, X} from "lucide-react";
-import BrandLogo from "../components/common/BrandLogo";
-import ThemeToggle from "../components/common/ThemeToggle";
 
 const sampleNotes = [
   {
@@ -39,7 +37,7 @@ function NoteDetailsPage() {
 
   if (!note) {
     return (
-      <div className="min-h-screen bg-zinc-50 p-10 text-center text-zinc-900 dark:bg-[#09090b] dark:text-white">
+      <div className="px-6 py-10 text-center">
         <h1 className="text-2xl font-bold">Note not found</h1>
         <Link to="/dashboard" className="mt-5 inline-block text-violet-600 dark:text-violet-400">
           Back to Dashboard
@@ -49,16 +47,12 @@ function NoteDetailsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 px-5 py-8 text-zinc-900 transition-colors duration-200 dark:bg-[#09090b] dark:text-white">
+    <div className="px-6 py-8 md:p-10">
       <div className="mx-auto max-w-4xl">
         <header className="flex items-center justify-between">
-          <Link to="/dashboard" className="flex items-center gap-2 text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white">
+          <Link to="/dashboard" className="flex items-center gap-2 text-sm text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white">
             <ArrowLeft size={18} /> Back to workspace
           </Link>
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
-            <BrandLogo size={28} textClassName="text-base" />
-          </div>
         </header>
 
         <article className="mt-14">

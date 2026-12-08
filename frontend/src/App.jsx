@@ -12,6 +12,7 @@ import SettingsPage from "./pages/SettingsPage";
 import NoteDetailsPage from "./pages/NoteDetailsPage";
 import EditNotePage from "./pages/EditNotePage";
 import ProtectedRoute from "./components/common/ProtectedRoute.jsx";
+import AppLayout from "./components/layout/AppLayout.jsx";
 
 function App() {
   return (
@@ -24,15 +25,17 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
       </Route>
 
-      {/* Protected Routes */}
+      {/* Protected Routes with Persistent Sidebar Layout */}
       <Route element={<ProtectedRoute />}>
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/notes/new" element={<NoteEditorPage />} />
-        <Route path="/trash" element={<TrashPage />} />
-        <Route path="/pinned" element={<PinnedPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-        <Route path="/notes/:id" element={<NoteDetailsPage />} />
-        <Route path="/notes/:id/edit" element={<EditNotePage />} />
+        <Route element={<AppLayout />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/notes/new" element={<NoteEditorPage />} />
+          <Route path="/trash" element={<TrashPage />} />
+          <Route path="/pinned" element={<PinnedPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/notes/:id" element={<NoteDetailsPage />} />
+          <Route path="/notes/:id/edit" element={<EditNotePage />} />
+        </Route>
       </Route>
     </Routes>
   );

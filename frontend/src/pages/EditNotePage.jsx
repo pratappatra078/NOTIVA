@@ -2,8 +2,6 @@
 import { useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
-import BrandLogo from "../components/common/BrandLogo";
-import ThemeToggle from "../components/common/ThemeToggle";
 
 const sampleNotes = [
   {
@@ -33,7 +31,7 @@ function EditNotePage() {
   const [content, setContent] = useState(note?.content || "");
 
   if (!note) {
-    return <div className="min-h-screen bg-zinc-50 p-10 text-zinc-900 dark:bg-[#09090b] dark:text-white">Note not found.</div>;
+    return <div className="p-10 text-zinc-900 dark:text-white">Note not found.</div>;
   }
 
   const handleSave = (e) => {
@@ -45,21 +43,16 @@ function EditNotePage() {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50 px-5 py-8 text-zinc-900 transition-colors duration-200 dark:bg-[#09090b] dark:text-white">
+    <div className="px-6 py-8 md:p-10">
       <div className="mx-auto max-w-4xl">
         <header className="flex items-center justify-between">
           <Link
             to={`/notes/${id}`}
-            className="flex items-center gap-2 text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+            className="flex items-center gap-2 text-sm text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
           >
             <ArrowLeft size={18} />
             Back to note
           </Link>
-
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
-            <BrandLogo size={28} textClassName="text-base" />
-          </div>
         </header>
 
         <h1 className="mt-10 text-3xl font-bold">Edit Note</h1>
