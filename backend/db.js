@@ -1,6 +1,5 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const { DatabaseSync } = require("node:sqlite");
 
 let sqliteDb = null;
 let mysqlPool = null;
@@ -26,7 +25,11 @@ async function initDb(dbPath) {
                   database: process.env.MYSQL_DATABASE,
                   waitForConnections: true,
                   connectionLimit: 10,
+                  connectTimeout: 10000,
                   dateStrings: true,
+                  ...(process.env.MYSQL_SSL === "true"
+                      ? { ssl: { rejectUnauthorized: true } }
+                      : {}),
               });
 
         const schemaSql = fs.readFileSync(path.join(__dirname, "schema.mysql.sql"), "utf8");
@@ -42,6 +45,8 @@ async function initDb(dbPath) {
         activeDriver = "mysql";
         return;
     }
+
+    const { DatabaseSync } = require("node:sqlite");
 
     const targetPath = dbPath || process.env.DB_PATH || path.join(__dirname, "data", "notiva.db");
     if (targetPath !== ":memory:") {
