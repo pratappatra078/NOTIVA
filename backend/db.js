@@ -15,22 +15,40 @@ function isMysqlConfigured() {
 async function initDb(dbPath) {
     if (!dbPath && isMysqlConfigured()) {
         const mysql = require("mysql2/promise");
-        mysqlPool = process.env.MYSQL_URL
-            ? mysql.createPool(process.env.MYSQL_URL)
-            : mysql.createPool({
-                  host: process.env.MYSQL_HOST,
-                  port: Number(process.env.MYSQL_PORT) || 3306,
-                  user: process.env.MYSQL_USER,
-                  password: process.env.MYSQL_PASSWORD,
-                  database: process.env.MYSQL_DATABASE,
-                  waitForConnections: true,
-                  connectionLimit: 10,
-                  connectTimeout: 10000,
-                  dateStrings: true,
-                  ...(process.env.MYSQL_SSL === "true"
-                      ? { ssl: { rejectUnauthorized: true } }
-                      : {}),
-              });
+        const sslOption =
+            process.env.MYSQL_SSL === "true"
+                ? { ssl: { minVersion: "TLSv1.2", rejectUnauthorized: true } }
+                : {};
+
+        if (process.env.MYSQL_URL) {
+            mysqlPool = mysql.createPool(process.env.MYSQL_URL);
+        } else {
+            const dbName = String(process.env.MYSQL_DATABASE || "notiva").replace(
+                /[^a-zA-Z0-9_$-]/g,
+                ""
+            );
+            const baseConfig = {
+                host: process.env.MYSQL_HOST,
+                port: Number(process.env.MYSQL_PORT) || 3306,
+                user: process.env.MYSQL_USER,
+                password: process.env.MYSQL_PASSWORD,
+                connectTimeout: 10000,
+                ...sslOption,
+            };
+
+            // Ensure the target database exists (helpful on fresh TiDB Cloud / MySQL clusters).
+            const bootstrapConn = await mysql.createConnection(baseConfig);
+            await bootstrapConn.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\``);
+            await bootstrapConn.end();
+
+            mysqlPool = mysql.createPool({
+                ...baseConfig,
+                database: dbName,
+                waitForConnections: true,
+                connectionLimit: 10,
+                dateStrings: true,
+            });
+        }
 
         const schemaSql = fs.readFileSync(path.join(__dirname, "schema.mysql.sql"), "utf8");
         const statements = schemaSql
