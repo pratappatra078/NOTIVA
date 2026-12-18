@@ -4,7 +4,7 @@ const helmet = require("helmet");
 const morgan = require("morgan");
 const rateLimit = require("express-rate-limit");
 
-const { getDb } = require("./db");
+const { getOne, getDbType } = require("./db");
 const authRouter = require("./routes/auth");
 const notesRouter = require("./routes/notes");
 
@@ -53,10 +53,10 @@ function createApp() {
         res.json({ message: "NOTIVA SQL API is running", health: "/api/health" });
     });
 
-    app.get("/api/health", (req, res) => {
+    app.get("/api/health", async (req, res) => {
         try {
-            getDb().prepare("SELECT 1").get();
-            res.json({ status: "OK", database: "sqlite" });
+            await getOne("SELECT 1");
+            res.json({ status: "OK", database: getDbType() });
         } catch (err) {
             res.status(500).json({ status: "ERROR", message: err.message });
         }

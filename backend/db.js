@@ -2,44 +2,113 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { DatabaseSync } = require("node:sqlite");
 
-let db = null;
+let sqliteDb = null;
+let mysqlPool = null;
+let activeDriver = "sqlite";
+
+function isMysqlConfigured() {
+    return Boolean(process.env.MYSQL_HOST || process.env.MYSQL_URL);
+}
 
 /**
- * Opens the SQLite database (or ":memory:" for tests) and ensures all SQL tables exist.
+ * Initializes MySQL (when MYSQL_HOST / MYSQL_URL is set) or SQLite (local/tests).
  */
-function initDb(dbPath = process.env.DB_PATH || path.join(__dirname, "data", "notiva.db")) {
-    if (dbPath !== ":memory:") {
-        fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+async function initDb(dbPath) {
+    if (!dbPath && isMysqlConfigured()) {
+        const mysql = require("mysql2/promise");
+        mysqlPool = process.env.MYSQL_URL
+            ? mysql.createPool(process.env.MYSQL_URL)
+            : mysql.createPool({
+                  host: process.env.MYSQL_HOST,
+                  port: Number(process.env.MYSQL_PORT) || 3306,
+                  user: process.env.MYSQL_USER,
+                  password: process.env.MYSQL_PASSWORD,
+                  database: process.env.MYSQL_DATABASE,
+                  waitForConnections: true,
+                  connectionLimit: 10,
+                  dateStrings: true,
+              });
+
+        const schemaSql = fs.readFileSync(path.join(__dirname, "schema.mysql.sql"), "utf8");
+        const statements = schemaSql
+            .split(";")
+            .map((s) => s.trim())
+            .filter(Boolean);
+
+        for (const stmt of statements) {
+            await mysqlPool.query(stmt);
+        }
+
+        activeDriver = "mysql";
+        return;
     }
 
-    db = new DatabaseSync(dbPath);
-    db.exec("PRAGMA foreign_keys = ON;");
+    const targetPath = dbPath || process.env.DB_PATH || path.join(__dirname, "data", "notiva.db");
+    if (targetPath !== ":memory:") {
+        fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+    }
+
+    sqliteDb = new DatabaseSync(targetPath);
+    sqliteDb.exec("PRAGMA foreign_keys = ON;");
 
     const schema = fs.readFileSync(path.join(__dirname, "schema.sql"), "utf8");
-    db.exec(schema);
+    sqliteDb.exec(schema);
 
-    // Ensure firebase_uid exists on databases created before Firebase support
-    const columns = db.prepare("PRAGMA table_info(users)").all();
+    const columns = sqliteDb.prepare("PRAGMA table_info(users)").all();
     if (!columns.some((col) => col.name === "firebase_uid")) {
-        db.exec("ALTER TABLE users ADD COLUMN firebase_uid TEXT;");
-        db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_firebase_uid ON users (firebase_uid);");
+        sqliteDb.exec("ALTER TABLE users ADD COLUMN firebase_uid TEXT;");
+        sqliteDb.exec(
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_firebase_uid ON users (firebase_uid);"
+        );
     }
 
-    return db;
+    activeDriver = "sqlite";
 }
 
-function getDb() {
-    if (!db) {
-        return initDb();
+function getDbType() {
+    return activeDriver;
+}
+
+async function getOne(sql, params = []) {
+    if (activeDriver === "mysql") {
+        const [rows] = await mysqlPool.execute(sql, params);
+        return rows[0] || null;
     }
-    return db;
+    return sqliteDb.prepare(sql).get(...params) || null;
 }
 
-function closeDb() {
-    if (db) {
-        db.close();
-        db = null;
+async function getAll(sql, params = []) {
+    if (activeDriver === "mysql") {
+        const [rows] = await mysqlPool.execute(sql, params);
+        return rows;
+    }
+    return sqliteDb.prepare(sql).all(...params);
+}
+
+async function runSql(sql, params = []) {
+    if (activeDriver === "mysql") {
+        const [result] = await mysqlPool.execute(sql, params);
+        return {
+            insertId: result.insertId,
+            changes: result.affectedRows,
+        };
+    }
+    const result = sqliteDb.prepare(sql).run(...params);
+    return {
+        insertId: result.lastInsertRowid,
+        changes: result.changes,
+    };
+}
+
+async function closeDb() {
+    if (mysqlPool) {
+        await mysqlPool.end();
+        mysqlPool = null;
+    }
+    if (sqliteDb) {
+        sqliteDb.close();
+        sqliteDb = null;
     }
 }
 
-module.exports = { initDb, getDb, closeDb };
+module.exports = { initDb, getDbType, getOne, getAll, runSql, closeDb };

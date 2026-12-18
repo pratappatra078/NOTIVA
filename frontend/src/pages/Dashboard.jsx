@@ -268,7 +268,12 @@ export default function Dashboard() {
 
                                     <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-slate-800">
                                         <span>
-                                            {new Date(note.updatedAt + "Z").toLocaleDateString()}
+                                            {new Date(
+                                                String(note.updatedAt).replace(" ", "T") +
+                                                    (String(note.updatedAt).endsWith("Z")
+                                                        ? ""
+                                                        : "Z")
+                                            ).toLocaleDateString()}
                                         </span>
                                         <div className="flex items-center gap-2">
                                             <button

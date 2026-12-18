@@ -12,13 +12,13 @@ const createApp = require("../app");
 
 let app;
 
-test.before(() => {
-    initDb(":memory:");
+test.before(async () => {
+    await initDb(":memory:");
     app = createApp();
 });
 
-test.after(() => {
-    closeDb();
+test.after(async () => {
+    await closeDb();
 });
 
 test("GET /api/health confirms SQLite database is connected", async () => {

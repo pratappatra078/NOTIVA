@@ -4,7 +4,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const nodemailer = require("nodemailer");
 
-const { getDb } = require("../db");
+const db = require("../db");
 const { requireAuth, signAuthToken } = require("../middleware/auth");
 
 const router = express.Router();
@@ -151,16 +151,17 @@ async function verifyFirebaseIdToken(idToken) {
     };
 }
 
-function generateUniqueUsername(db, base) {
-    const clean = String(base || "user")
-        .toLowerCase()
-        .replace(/[^a-z0-9._-]/g, "")
-        .slice(0, 22) || "user";
+async function generateUniqueUsername(base) {
+    const clean =
+        String(base || "user")
+            .toLowerCase()
+            .replace(/[^a-z0-9._-]/g, "")
+            .slice(0, 22) || "user";
 
     let candidate = clean.length >= 3 ? clean : `${clean}user`;
     let suffix = 1;
 
-    while (db.prepare("SELECT id FROM users WHERE username = ?").get(candidate)) {
+    while (await db.getOne("SELECT id FROM users WHERE username = ?", [candidate])) {
         candidate = `${clean.slice(0, 20)}${suffix}`;
         suffix += 1;
     }
@@ -168,7 +169,7 @@ function generateUniqueUsername(db, base) {
     return candidate;
 }
 
-// Public auth configuration so the frontend knows whether Google OAuth is configured.
+// Public auth configuration
 router.get("/config", (req, res) => {
     const googleClientId = process.env.GOOGLE_CLIENT_ID || null;
     const isProd = process.env.NODE_ENV === "production";
@@ -184,7 +185,6 @@ router.get("/config", (req, res) => {
 // 1. Register with ID (username), email & password
 router.post("/register", async (req, res) => {
     try {
-        const db = getDb();
         const name = String(req.body?.name || "").trim();
         const username = String(req.body?.username || "").trim().toLowerCase();
         const email = String(req.body?.email || "").trim().toLowerCase();
@@ -202,27 +202,27 @@ router.post("/register", async (req, res) => {
             return res.status(400).json({ message: "Please fix the highlighted fields.", errors });
         }
 
-        const existing = db
-            .prepare("SELECT id, email, username FROM users WHERE email = ? OR username = ?")
-            .get(email, username);
+        const existing = await db.getOne(
+            "SELECT id, email, username FROM users WHERE email = ? OR username = ?",
+            [email, username]
+        );
 
         if (existing) {
             const field = existing.email === email ? "email" : "username";
             return res.status(409).json({
                 message: `That ${field === "username" ? "ID" : "email"} is already taken.`,
-                errors: { [field]: `Already in use.` },
+                errors: { [field]: "Already in use." },
             });
         }
 
         const passwordHash = await bcrypt.hash(password, 10);
-        const result = db
-            .prepare(
-                `INSERT INTO users (name, username, email, password_hash, auth_provider)
-                 VALUES (?, ?, ?, ?, 'password')`
-            )
-            .run(name, username, email, passwordHash);
+        const result = await db.runSql(
+            `INSERT INTO users (name, username, email, password_hash, auth_provider)
+             VALUES (?, ?, ?, ?, 'password')`,
+            [name, username, email, passwordHash]
+        );
 
-        const user = db.prepare("SELECT * FROM users WHERE id = ?").get(result.lastInsertRowid);
+        const user = await db.getOne("SELECT * FROM users WHERE id = ?", [result.insertId]);
         const token = signAuthToken(user);
 
         return res.status(201).json({
@@ -239,7 +239,6 @@ router.post("/register", async (req, res) => {
 // 2. Login with ID (username OR email) & password
 router.post("/login", async (req, res) => {
     try {
-        const db = getDb();
         const identifier = String(req.body?.identifier || req.body?.email || "").trim().toLowerCase();
         const password = String(req.body?.password || "");
 
@@ -247,9 +246,10 @@ router.post("/login", async (req, res) => {
             return res.status(400).json({ message: "ID/email and password are required." });
         }
 
-        const user = db
-            .prepare("SELECT * FROM users WHERE email = ? OR username = ?")
-            .get(identifier, identifier);
+        const user = await db.getOne(
+            "SELECT * FROM users WHERE email = ? OR username = ?",
+            [identifier, identifier]
+        );
 
         if (!user) {
             return res.status(401).json({ message: "Invalid ID/email or password." });
@@ -257,7 +257,7 @@ router.post("/login", async (req, res) => {
 
         if (!user.password_hash) {
             return res.status(401).json({
-                message: "This account uses Google or Email Code login. Use one of those options.",
+                message: "This account uses Google or Email verification. Use one of those options.",
             });
         }
 
@@ -281,7 +281,6 @@ router.post("/login", async (req, res) => {
 // 3. Google Auto Login / Sign-In
 router.post("/google", async (req, res) => {
     try {
-        const db = getDb();
         const { credential, demo, email: demoEmail, name: demoName } = req.body || {};
 
         let googleProfile;
@@ -303,35 +302,36 @@ router.post("/google", async (req, res) => {
             return res.status(400).json({ message: "Google credential is required." });
         }
 
-        let user = db
-            .prepare("SELECT * FROM users WHERE google_id = ? OR email = ?")
-            .get(googleProfile.googleId, googleProfile.email);
+        let user = await db.getOne(
+            "SELECT * FROM users WHERE google_id = ? OR email = ?",
+            [googleProfile.googleId, googleProfile.email]
+        );
 
         if (user) {
-            db.prepare(
+            await db.runSql(
                 `UPDATE users
                  SET google_id = COALESCE(google_id, ?),
                      avatar_url = COALESCE(?, avatar_url)
-                 WHERE id = ?`
-            ).run(googleProfile.googleId, googleProfile.avatarUrl, user.id);
+                 WHERE id = ?`,
+                [googleProfile.googleId, googleProfile.avatarUrl, user.id]
+            );
 
-            user = db.prepare("SELECT * FROM users WHERE id = ?").get(user.id);
+            user = await db.getOne("SELECT * FROM users WHERE id = ?", [user.id]);
         } else {
-            const username = generateUniqueUsername(db, googleProfile.email.split("@")[0]);
-            const result = db
-                .prepare(
-                    `INSERT INTO users (name, username, email, google_id, avatar_url, auth_provider)
-                     VALUES (?, ?, ?, ?, ?, 'google')`
-                )
-                .run(
+            const username = await generateUniqueUsername(googleProfile.email.split("@")[0]);
+            const result = await db.runSql(
+                `INSERT INTO users (name, username, email, google_id, avatar_url, auth_provider)
+                 VALUES (?, ?, ?, ?, ?, 'google')`,
+                [
                     googleProfile.name,
                     username,
                     googleProfile.email,
                     googleProfile.googleId,
-                    googleProfile.avatarUrl
-                );
+                    googleProfile.avatarUrl,
+                ]
+            );
 
-            user = db.prepare("SELECT * FROM users WHERE id = ?").get(result.lastInsertRowid);
+            user = await db.getOne("SELECT * FROM users WHERE id = ?", [result.insertId]);
         }
 
         const token = signAuthToken(user);
@@ -346,10 +346,9 @@ router.post("/google", async (req, res) => {
     }
 });
 
-// 3b. Firebase Email Verification Sign-In
+// 3b. Firebase Sign-In (Email Verification & Google Sign-In)
 router.post("/firebase", async (req, res) => {
     try {
-        const db = getDb();
         const idToken = String(req.body?.idToken || "").trim();
 
         if (!idToken) {
@@ -358,40 +357,41 @@ router.post("/firebase", async (req, res) => {
 
         const profile = await verifyFirebaseIdToken(idToken);
 
-        let user = db
-            .prepare("SELECT * FROM users WHERE firebase_uid = ? OR email = ?")
-            .get(profile.firebaseUid, profile.email);
+        let user = await db.getOne(
+            "SELECT * FROM users WHERE firebase_uid = ? OR email = ?",
+            [profile.firebaseUid, profile.email]
+        );
 
         if (user) {
-            db.prepare(
+            await db.runSql(
                 `UPDATE users
                  SET firebase_uid = COALESCE(firebase_uid, ?),
                      avatar_url = COALESCE(?, avatar_url)
-                 WHERE id = ?`
-            ).run(profile.firebaseUid, profile.avatarUrl, user.id);
-            user = db.prepare("SELECT * FROM users WHERE id = ?").get(user.id);
+                 WHERE id = ?`,
+                [profile.firebaseUid, profile.avatarUrl, user.id]
+            );
+            user = await db.getOne("SELECT * FROM users WHERE id = ?", [user.id]);
         } else {
-            const username = generateUniqueUsername(db, profile.email.split("@")[0]);
-            const result = db
-                .prepare(
-                    `INSERT INTO users (name, username, email, firebase_uid, avatar_url, auth_provider)
-                     VALUES (?, ?, ?, ?, ?, ?)`
-                )
-                .run(
+            const username = await generateUniqueUsername(profile.email.split("@")[0]);
+            const result = await db.runSql(
+                `INSERT INTO users (name, username, email, firebase_uid, avatar_url, auth_provider)
+                 VALUES (?, ?, ?, ?, ?, ?)`,
+                [
                     profile.name,
                     username,
                     profile.email,
                     profile.firebaseUid,
                     profile.avatarUrl,
-                    profile.authProvider
-                );
+                    profile.authProvider,
+                ]
+            );
 
-            user = db.prepare("SELECT * FROM users WHERE id = ?").get(result.lastInsertRowid);
+            user = await db.getOne("SELECT * FROM users WHERE id = ?", [result.insertId]);
         }
 
         const token = signAuthToken(user);
         return res.json({
-            message: "Email verified with Firebase.",
+            message: "Signed in with Firebase.",
             token,
             user: toPublicUser(user),
         });
@@ -401,10 +401,9 @@ router.post("/firebase", async (req, res) => {
     }
 });
 
-// 4a. Email Code Login — Send 6-digit code
+// 4a. Email Code Login (Dev fallback) — Send 6-digit code
 router.post("/email-code/send", async (req, res) => {
     try {
-        const db = getDb();
         const email = String(req.body?.email || "").trim().toLowerCase();
 
         if (!EMAIL_REGEX.test(email)) {
@@ -414,11 +413,11 @@ router.post("/email-code/send", async (req, res) => {
         const code = String(crypto.randomInt(100000, 1000000));
         const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
 
-        // Invalidate previous unused codes for this email.
-        db.prepare("UPDATE email_codes SET used = 1 WHERE email = ? AND used = 0").run(email);
-        db.prepare(
-            "INSERT INTO email_codes (email, code_hash, expires_at) VALUES (?, ?, ?)"
-        ).run(email, hashCode(code), expiresAt);
+        await db.runSql("UPDATE email_codes SET used = 1 WHERE email = ? AND used = 0", [email]);
+        await db.runSql(
+            "INSERT INTO email_codes (email, code_hash, expires_at) VALUES (?, ?, ?)",
+            [email, hashCode(code), expiresAt]
+        );
 
         const emailed = await sendCodeEmail(email, code);
 
@@ -434,10 +433,9 @@ router.post("/email-code/send", async (req, res) => {
     }
 });
 
-// 4b. Email Code Login — Verify 6-digit code and sign in (or auto-create account)
-router.post("/email-code/verify", (req, res) => {
+// 4b. Email Code Login (Dev fallback) — Verify 6-digit code
+router.post("/email-code/verify", async (req, res) => {
     try {
-        const db = getDb();
         const email = String(req.body?.email || "").trim().toLowerCase();
         const code = String(req.body?.code || "").trim();
 
@@ -446,13 +444,12 @@ router.post("/email-code/verify", (req, res) => {
         }
 
         const nowIso = new Date().toISOString();
-        const record = db
-            .prepare(
-                `SELECT * FROM email_codes
-                 WHERE email = ? AND used = 0 AND expires_at > ?
-                 ORDER BY id DESC LIMIT 1`
-            )
-            .get(email, nowIso);
+        const record = await db.getOne(
+            `SELECT * FROM email_codes
+             WHERE email = ? AND used = 0 AND expires_at > ?
+             ORDER BY id DESC LIMIT 1`,
+            [email, nowIso]
+        );
 
         if (!record) {
             return res.status(401).json({ message: "Code is invalid or has expired." });
@@ -461,24 +458,26 @@ router.post("/email-code/verify", (req, res) => {
         const expectedBuf = Buffer.from(record.code_hash, "hex");
         const providedBuf = Buffer.from(hashCode(code), "hex");
 
-        if (expectedBuf.length !== providedBuf.length || !crypto.timingSafeEqual(expectedBuf, providedBuf)) {
+        if (
+            expectedBuf.length !== providedBuf.length ||
+            !crypto.timingSafeEqual(expectedBuf, providedBuf)
+        ) {
             return res.status(401).json({ message: "Incorrect verification code." });
         }
 
-        db.prepare("UPDATE email_codes SET used = 1 WHERE id = ?").run(record.id);
+        await db.runSql("UPDATE email_codes SET used = 1 WHERE id = ?", [record.id]);
 
-        let user = db.prepare("SELECT * FROM users WHERE email = ?").get(email);
+        let user = await db.getOne("SELECT * FROM users WHERE email = ?", [email]);
         if (!user) {
             const name = String(req.body?.name || email.split("@")[0]).trim() || "NOTIVA User";
-            const username = generateUniqueUsername(db, email.split("@")[0]);
-            const result = db
-                .prepare(
-                    `INSERT INTO users (name, username, email, auth_provider)
-                     VALUES (?, ?, ?, 'email_code')`
-                )
-                .run(name, username, email);
+            const username = await generateUniqueUsername(email.split("@")[0]);
+            const result = await db.runSql(
+                `INSERT INTO users (name, username, email, auth_provider)
+                 VALUES (?, ?, ?, 'email_code')`,
+                [name, username, email]
+            );
 
-            user = db.prepare("SELECT * FROM users WHERE id = ?").get(result.lastInsertRowid);
+            user = await db.getOne("SELECT * FROM users WHERE id = ?", [result.insertId]);
         }
 
         const token = signAuthToken(user);
@@ -494,15 +493,19 @@ router.post("/email-code/verify", (req, res) => {
 });
 
 // 5. Current authenticated user
-router.get("/me", requireAuth, (req, res) => {
-    const db = getDb();
-    const user = db.prepare("SELECT * FROM users WHERE id = ?").get(req.user.id);
+router.get("/me", requireAuth, async (req, res) => {
+    try {
+        const user = await db.getOne("SELECT * FROM users WHERE id = ?", [req.user.id]);
 
-    if (!user) {
-        return res.status(404).json({ message: "User not found." });
+        if (!user) {
+            return res.status(404).json({ message: "User not found." });
+        }
+
+        return res.json({ user: toPublicUser(user) });
+    } catch (error) {
+        console.error("Get me error:", error);
+        return res.status(500).json({ message: "Could not load user profile." });
     }
-
-    return res.json({ user: toPublicUser(user) });
 });
 
 module.exports = router;
