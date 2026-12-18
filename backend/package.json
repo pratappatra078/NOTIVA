@@ -1,7 +1,7 @@
 {
   "name": "notiva-backend",
-  "version": "1.0.0",
-  "description": "REST API for the NOTIVA note taking application",
+  "version": "2.0.0",
+  "description": "Simple Node.js + Express + SQL API for NOTIVA",
   "main": "server.js",
   "private": true,
   "scripts": {
@@ -9,17 +9,9 @@
     "dev": "node --watch server.js",
     "test": "node --test tests/**/*.test.js"
   },
-  "keywords": [
-    "notiva",
-    "notes",
-    "express",
-    "mongodb"
-  ],
-  "author": "",
-  "license": "ISC",
   "type": "commonjs",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.5"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -29,11 +21,10 @@
     "express-rate-limit": "^8.7.1",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.11.2",
-    "morgan": "^1.12.1"
+    "morgan": "^1.12.1",
+    "nodemailer": "^7.0.3"
   },
   "devDependencies": {
-    "mongodb-memory-server": "^11.3.0",
     "supertest": "^7.3.1"
   }
 }

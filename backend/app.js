@@ -3,89 +3,78 @@ const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
 const rateLimit = require("express-rate-limit");
-const mongoose = require("mongoose");
 
-const { getEnv } = require("./config/env");
-const { buildCorsOptions } = require("./config/cors");
-const { sanitizeBody } = require("./middleware/sanitize.middleware");
-const { notFound, errorHandler } = require("./middleware/error.middleware");
-
-const authRouter = require("./routes/auth.route");
-const noteRouter = require("./routes/note.route");
+const { getDb } = require("./db");
+const authRouter = require("./routes/auth");
+const notesRouter = require("./routes/notes");
 
 function createApp() {
-    const env = getEnv();
-    const isTest = env.NODE_ENV === "test";
     const app = express();
+    const isTest = process.env.NODE_ENV === "test";
 
+    // Trust Render / reverse-proxy headers so rate limiting uses the real client IP.
     app.set("trust proxy", 1);
 
+    app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+
+    const allowedOrigins = (process.env.CORS_ORIGINS || "http://localhost:5173")
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean);
+
     app.use(
-        helmet({
-            crossOriginResourcePolicy: { policy: "cross-origin" },
+        cors({
+            origin(origin, callback) {
+                if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes("*")) {
+                    return callback(null, true);
+                }
+                return callback(new Error("CORS origin not allowed"));
+            },
+            credentials: true,
         })
     );
 
-    app.use(cors(buildCorsOptions(env)));
-    app.use(express.json({ limit: "100kb" }));    app.use(express.urlencoded({ extended: true, limit: "100kb" }));
-    app.use(sanitizeBody);
+    app.use(express.json({ limit: "200kb" }));
 
     if (!isTest) {
         app.use(morgan("dev"));
     }
 
-    // Throttling — brute-force protection on the auth endpoints.
-    const windowMinutes = Number(env.RATE_LIMIT_WINDOW_MINUTES) || 15;
-    const apiLimiter = rateLimit({
-        windowMs: windowMinutes * 60 * 1000,
-        max: Number(env.RATE_LIMIT_MAX) || 300,
-        standardHeaders: "draft-7",
-        legacyHeaders: false,
-        message: { message: "Too many requests. Please try again later.", code: "RATE_LIMITED" },
-    });
-
     const authLimiter = rateLimit({
-        windowMs: windowMinutes * 60 * 1000,
-        max: Number(env.AUTH_RATE_LIMIT_MAX) || 20,
+        windowMs: 15 * 60 * 1000,
+        max: 50,
         standardHeaders: "draft-7",
         legacyHeaders: false,
         skipSuccessfulRequests: true,
-        message: {
-            message: "Too many authentication attempts. Please try again later.",
-            code: "RATE_LIMITED",
-        },
+        message: { message: "Too many auth attempts. Please wait a few minutes." },
     });
 
-    app.use("/api", apiLimiter);
-    app.use("/api/auth", authLimiter);
-
     app.get("/", (req, res) => {
-        res.json({
-            message: "Welcome to the NOTIVA API!",
-            docs: "/api/health",
-        });
+        res.json({ message: "NOTIVA SQL API is running", health: "/api/health" });
     });
 
     app.get("/api/health", (req, res) => {
-        const dbStates = ["disconnected", "connected", "connecting", "disconnecting"];
-
-        res.status(200).json({
-            status: "OK",
-            message: "NOTIVA backend is running.",
-            database: dbStates[mongoose.connection.readyState] || "unknown",
-            uptime: Math.round(process.uptime()),
-            timestamp: new Date().toISOString(),
-        });
+        try {
+            getDb().prepare("SELECT 1").get();
+            res.json({ status: "OK", database: "sqlite" });
+        } catch (err) {
+            res.status(500).json({ status: "ERROR", message: err.message });
+        }
     });
 
-    app.use("/api/auth", authRouter);
-    app.use("/api/notes", noteRouter);
+    app.use("/api/auth", isTest ? authRouter : authLimiter, authRouter);
+    app.use("/api/notes", notesRouter);
 
-    app.use(notFound);
-    app.use(errorHandler);
+    app.use((req, res) => {
+        res.status(404).json({ message: `Route ${req.originalUrl} not found.` });
+    });
+
+    app.use((err, req, res, next) => {
+        console.error(err.message);
+        res.status(err.status || 500).json({ message: err.message || "Internal server error." });
+    });
 
     return app;
 }
 
 module.exports = createApp;
-module.exports.createApp = createApp;

@@ -1,100 +1,78 @@
-import {
-    useCallback,
-    useEffect,
-    useMemo,
-    useState,
-} from "react";
-
-import {
-    AUTH_EXPIRED_EVENT,
-    clearStoredToken,
-    getStoredToken,
-    setStoredToken,
-} from "../services/api";
-import { getCurrentUser, loginUser } from "../services/auth.api";
-import { AuthContext } from "./auth-context";
+import { useCallback, useEffect, useState } from "react";
+import { getAuthConfig, getMe, getToken, removeToken, saveToken } from "../api";
+import { AuthContext } from "./contexts";
 
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [authConfig, setAuthConfig] = useState({
+        googleClientId: import.meta.env.VITE_GOOGLE_CLIENT_ID || null,
+        googleDemoEnabled: !import.meta.env.VITE_GOOGLE_CLIENT_ID,
+    });
 
-    // Restore the session on a hard refresh when a token is still stored.
     useEffect(() => {
-        let cancelled = false;
+        let active = true;
 
-        const restoreSession = async () => {
-            const token = getStoredToken();
+        async function init() {
+            try {
+                const cfg = await getAuthConfig();
+                if (active) {
+                    setAuthConfig((prev) => ({
+                        googleClientId: cfg.googleClientId || prev.googleClientId,
+                        googleDemoEnabled: Boolean(cfg.googleDemoEnabled),
+                    }));
+                }
+            } catch {
+                /* backend might still be starting */
+            }
 
-            if (!token) {
-                if (!cancelled) setLoading(false);
+            if (!getToken()) {
+                if (active) setLoading(false);
                 return;
             }
 
             try {
-                const { data } = await getCurrentUser();
-
-                if (!cancelled) setUser(data.user);
+                const data = await getMe();
+                if (active) setUser(data.user);
             } catch {
-                clearStoredToken();
-
-                if (!cancelled) setUser(null);
+                removeToken();
+                if (active) setUser(null);
             } finally {
-                if (!cancelled) setLoading(false);
+                if (active) setLoading(false);
             }
-        };
+        }
 
-        restoreSession();
-
+        init();
         return () => {
-            cancelled = true;
+            active = false;
         };
     }, []);
 
-    // The axios interceptor broadcasts this when a token expires mid-session.
-    useEffect(() => {
-        const handleExpired = () => {
-            clearStoredToken();
-            setUser(null);
-        };
-
-        window.addEventListener(AUTH_EXPIRED_EVENT, handleExpired);
-
-        return () => window.removeEventListener(AUTH_EXPIRED_EVENT, handleExpired);
-    }, []);
-
-    const login = useCallback(async (email, password) => {
-        const { data } = await loginUser({ email, password });
-
-        setStoredToken(data.token);
-        setUser(data.user);
-
-        return data.user;
+    const setSession = useCallback((token, userData) => {
+        saveToken(token);
+        setUser(userData);
     }, []);
 
     const logout = useCallback(() => {
-        clearStoredToken();
+        removeToken();
         setUser(null);
+        if (window.google?.accounts?.id) {
+            window.google.accounts.id.disableAutoSelect();
+        }
     }, []);
 
-    const refreshUser = useCallback(async () => {
-        const { data } = await getCurrentUser();
-        setUser(data.user);
-        return data.user;
-    }, []);
-
-    const value = useMemo(
-        () => ({
-            user,
-            loading,
-            isAuthenticated: Boolean(user),
-            login,
-            logout,
-            refreshUser,
-        }),
-        [user, loading, login, logout, refreshUser]
+    return (
+        <AuthContext.Provider
+            value={{
+                user,
+                loading,
+                isAuthenticated: Boolean(user),
+                authConfig,
+                setSession,
+                logout,
+            }}
+        >
+            {children}
+        </AuthContext.Provider>
     );
-
-    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
-
-export default AuthProvider;

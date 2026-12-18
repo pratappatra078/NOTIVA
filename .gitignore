@@ -6,6 +6,10 @@ node_modules/
 .env.*
 !.env.example
 
+# SQLite database files
+*.db
+backend/data/
+
 # Logs
 *.log
 npm-debug.log*
